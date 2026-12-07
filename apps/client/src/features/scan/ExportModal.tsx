@@ -3,6 +3,8 @@ import { handleExport, type ExportFormat } from './exportUtils';
 import type { ScanSummary } from './types';
 import { FileText, Table, FileSpreadsheet, Code } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { usePlan } from '../plan/usePlan';
+import { UpgradeButton } from '../plan/UpgradeButton';
 
 interface ExportModalProps {
   isOpen: boolean;
@@ -13,6 +15,7 @@ interface ExportModalProps {
 export const ExportModal = ({ isOpen, onClose, summary }: ExportModalProps) => {
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { has } = usePlan();
 
   if (!isOpen) return null;
 
@@ -75,29 +78,38 @@ export const ExportModal = ({ isOpen, onClose, summary }: ExportModalProps) => {
             <span className="text-sm font-medium text-slate-300">Excel Export</span>
           </button>
 
-          <button 
-            className={cn(
-              "h-24 flex flex-col items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-800/50 hover:bg-slate-800 hover:border-slate-700 transition disabled:opacity-50 disabled:cursor-not-allowed",
-              isExporting && "opacity-50 cursor-wait"
-            )}
-            onClick={() => onExport('csv')}
-            disabled={isExporting}
-          >
-            <FileSpreadsheet className="h-8 w-8 text-blue-400" />
-            <span className="text-sm font-medium text-slate-300">CSV Data</span>
-          </button>
+          {has('reports.export') ? (
+            <>
+              <button
+                className={cn(
+                  "h-24 flex flex-col items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-800/50 hover:bg-slate-800 hover:border-slate-700 transition disabled:opacity-50 disabled:cursor-not-allowed",
+                  isExporting && "opacity-50 cursor-wait"
+                )}
+                onClick={() => onExport('csv')}
+                disabled={isExporting}
+              >
+                <FileSpreadsheet className="h-8 w-8 text-blue-400" />
+                <span className="text-sm font-medium text-slate-300">CSV Data</span>
+              </button>
 
-          <button 
-            className={cn(
-              "h-24 flex flex-col items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-800/50 hover:bg-slate-800 hover:border-slate-700 transition disabled:opacity-50 disabled:cursor-not-allowed",
-              isExporting && "opacity-50 cursor-wait"
-            )}
-            onClick={() => onExport('html')}
-            disabled={isExporting}
-          >
-            <Code className="h-8 w-8 text-orange-400" />
-            <span className="text-sm font-medium text-slate-300">HTML Summary</span>
-          </button>
+              <button
+                className={cn(
+                  "h-24 flex flex-col items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-800/50 hover:bg-slate-800 hover:border-slate-700 transition disabled:opacity-50 disabled:cursor-not-allowed",
+                  isExporting && "opacity-50 cursor-wait"
+                )}
+                onClick={() => onExport('html')}
+                disabled={isExporting}
+              >
+                <Code className="h-8 w-8 text-orange-400" />
+                <span className="text-sm font-medium text-slate-300">HTML Summary</span>
+              </button>
+            </>
+          ) : (
+            <div className="col-span-2 flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/30 p-3">
+              <span className="text-sm font-medium text-slate-300">CSV · HTML</span>
+              <UpgradeButton />
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end p-4 border-t border-slate-800 bg-slate-900/80">

@@ -1,5 +1,5 @@
 import { save } from '@tauri-apps/plugin-dialog';
-import { writeTextFile, writeFile } from '@tauri-apps/plugin-fs';
+import { writeFile } from '@tauri-apps/plugin-fs';
 import { invoke } from '@tauri-apps/api/core';
 import ExcelJS from 'exceljs';
 import Papa from 'papaparse';
@@ -217,8 +217,8 @@ export const exportToCsv = async (summary: ScanSummary, filename: string) => {
     'Folders': item.dirCount ?? '',
     'Depth': item.depth
   })));
-  
-  await writeTextFile(filename, csv);
+
+  await invoke('write_report', { path: filename, contents: csv });
 };
 
 export const exportToHtml = async (summary: ScanSummary, filename: string) => {
@@ -360,7 +360,7 @@ export const exportToHtml = async (summary: ScanSummary, filename: string) => {
 </html>
   `;
 
-  await writeTextFile(filename, html);
+  await invoke('write_report', { path: filename, contents: html });
 };
 
 export const handleExport = async (summary: ScanSummary | null, format: ExportFormat) => {

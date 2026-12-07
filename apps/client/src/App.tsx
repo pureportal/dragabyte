@@ -187,6 +187,12 @@ const App = (): JSX.Element => {
           >
             Remove empty folders
           </Link>
+          <Link
+            to="/plan"
+            className="hover:text-slate-100 transition-colors [&.active]:text-cyan-400"
+          >
+            Plan
+          </Link>
         </nav>
 
         <div className="flex-1" data-tauri-drag-region />

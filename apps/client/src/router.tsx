@@ -3,6 +3,7 @@ import App from "./App";
 import ScanView from "./features/scan/ScanView";
 import BulkRenameView from "./features/bulk-rename/BulkRenameView";
 import EmptyFoldersView from "./features/empty-folders/EmptyFoldersView";
+import PlanView from "./features/plan/PlanView";
 
 const rootRoute = new RootRoute({
   component: App,
@@ -26,7 +27,13 @@ const emptyFoldersRoute = new Route({
   component: EmptyFoldersView,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, renameRoute, emptyFoldersRoute]);
+const planRoute = new Route({
+  getParentRoute: () => rootRoute,
+  path: "/plan",
+  component: PlanView,
+});
+
+const routeTree = rootRoute.addChildren([indexRoute, renameRoute, emptyFoldersRoute, planRoute]);
 
 export const router = new Router({
   routeTree,
