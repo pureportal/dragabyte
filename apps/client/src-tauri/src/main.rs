@@ -1,5 +1,7 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod plan;
+
 use dragabyte::disk::{compute_disk_usage, DiskUsageSnapshot};
 use dragabyte::empty_folders::commands::{self as empty_folder_commands, EmptyFolderState};
 #[cfg(test)]
@@ -1520,6 +1522,7 @@ fn main() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build());
 
     let window_state_plugin = tauri_plugin_window_state::Builder::default()
@@ -1550,6 +1553,7 @@ fn main() {
                 tcp_bind: tcp_bind.clone(),
             });
             app.manage(RemoteClientState(Mutex::new(None)));
+            plan::install(app.handle())?;
             #[cfg(target_os = "windows")]
             if let Err(error) = repair_context_menu_if_needed() {
                 eprintln!("[shell] failed to repair context menu registration: {error}");
@@ -1589,7 +1593,13 @@ fn main() {
             remote_send,
             remote_status,
             get_tcp_status,
-            batch_rename
+            batch_rename,
+            plan::plan_state,
+            plan::plan_refresh,
+            plan::plan_upgrade,
+            plan::plan_restore,
+            plan::plan_open,
+            plan::write_report
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

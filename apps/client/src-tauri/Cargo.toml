@@ -36,9 +36,15 @@ clap = { version = "4.6", features = ["derive", "env"], optional = true }
 ratatui = { version = "0.30", default-features = false, features = ["crossterm", "crossterm_0_29"], optional = true }
 crossterm = { version = "0.29", optional = true }
 ctrlc = { version = "3.5", features = ["termination"], optional = true }
+tauri-plugin-opener = { version = "2", optional = true }
+pureportal-billing = { git = "https://github.com/pureportal/pureportal-kit", rev = "9af92d2fa2dac6dff721d86122e31cbebc349c75", default-features = false, optional = true }
+tauri-plugin-pureportal-steam = { git = "https://github.com/pureportal/pureportal-kit", rev = "9af92d2fa2dac6dff721d86122e31cbebc349c75", optional = true }
+steamworks = { version = "0.13.1", optional = true }
+tokio = { version = "1", features = ["time"], optional = true }
 
 [dev-dependencies]
 tempfile = "3"
+ed25519-dalek = "2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 winreg = { version = "0.55.0", optional = true }
@@ -47,7 +53,9 @@ windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_System_
 [features]
 default = ["terminal"]
 terminal = ["dep:clap", "dep:ratatui", "dep:crossterm", "dep:ctrlc"]
-desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-dialog", "dep:tauri-plugin-process", "dep:tauri-plugin-updater", "dep:tauri-plugin-window-state", "dep:tauri-plugin-fs", "dep:winreg", "dep:windows-sys"]
+desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-dialog", "dep:tauri-plugin-process", "dep:tauri-plugin-updater", "dep:tauri-plugin-window-state", "dep:tauri-plugin-fs", "dep:tauri-plugin-opener", "dep:pureportal-billing", "dep:tokio", "dep:winreg", "dep:windows-sys"]
+steam = ["desktop", "dep:tauri-plugin-pureportal-steam", "dep:steamworks"]
+msstore = ["desktop"]
 custom-protocol = ["desktop", "tauri/custom-protocol"]
 
 [package.metadata]
