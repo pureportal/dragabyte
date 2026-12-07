@@ -25,6 +25,24 @@ export default defineConfig({
         return html.replaceAll("__DRAGABYTE_VERSION__", version);
       },
     },
+    {
+      name: "landing-security-txt",
+      generateBundle() {
+        const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+        this.emitFile({
+          type: "asset",
+          fileName: ".well-known/security.txt",
+          source: [
+            "Contact: mailto:security@pureportal.io",
+            `Expires: ${expires.toISOString()}`,
+            "Preferred-Languages: de, en",
+            "Policy: https://account.pureportal.io/legal/security",
+            "Canonical: https://dragabyte.app/.well-known/security.txt",
+            "",
+          ].join("\n"),
+        });
+      },
+    },
   ],
   build: {
     rolldownOptions: {
