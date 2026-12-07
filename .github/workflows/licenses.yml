@@ -1,0 +1,42 @@
+name: Licences
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  licences:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: app
+      - uses: actions/checkout@v5
+        with:
+          repository: pureportal/pureportal-kit
+          token: ${{ secrets.PUREPORTAL_KIT_TOKEN }}
+          path: pureportal-kit
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-about
+      - run: npm ci --ignore-scripts
+        working-directory: app
+      - run: npm run licenses:check
+        working-directory: app
+      - run: cargo deny --manifest-path apps/client/src-tauri/Cargo.toml check licenses
+        working-directory: app
+      - run: npm run licenses:notices
+        working-directory: app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: third-party-notices
+          path: app/THIRD_PARTY_NOTICES.md

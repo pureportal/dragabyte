@@ -25,3 +25,4 @@ apps/client/src-tauri/gen/
 apps/client/src-tauri/dragabyte.settings.json
 # System files
 Thumbs.db
+/THIRD_PARTY_NOTICES.md

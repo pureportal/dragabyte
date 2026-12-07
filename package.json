@@ -32,7 +32,9 @@
     "sync:version:check": "node scripts/sync-version.cjs --check",
     "bump:patch": "node scripts/bump-version.cjs patch",
     "bump:minor": "node scripts/bump-version.cjs minor",
-    "bump:major": "node scripts/bump-version.cjs major"
+    "bump:major": "node scripts/bump-version.cjs major",
+    "licenses:check": "node ../pureportal-kit/licensing/licenses.mjs check",
+    "licenses:notices": "node ../pureportal-kit/licensing/licenses.mjs notices --out THIRD_PARTY_NOTICES.md --cargo apps/client/src-tauri/Cargo.toml"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
