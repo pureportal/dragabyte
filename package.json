@@ -2,6 +2,7 @@
   "name": "dragabyte",
   "private": true,
   "version": "1.4.0",
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "workspaces": [
     "apps/client",

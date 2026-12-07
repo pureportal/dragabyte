@@ -254,3 +254,7 @@ The CLI and management server run without a desktop session or Tauri, including 
 See [terminal usage and architecture](docs/terminal.md) and [verification results](docs/terminal-verification.md).
 
 [^perf]: Performance can differ significantly between SSDs, HDDs, network drives, and restricted folders.
+
+## Licence
+
+Dragabyte is licensed under the [Fair Core License, Version 1.0, ALv2 Future License](LICENSE.md). Each release becomes available under the Apache License 2.0 two years after it is published. Paid features need a plan from PurePortal.
