@@ -26,6 +26,9 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -121,6 +124,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -147,6 +153,9 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
       - name: Build snap package
         uses: snapcore/action-build@v1
         id: snapcraft

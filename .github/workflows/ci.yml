@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check payment providers
+        run: sh scripts/check-payment-providers.sh
       - name: Setup Node
         uses: actions/setup-node@v4
         with:

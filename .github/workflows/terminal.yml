@@ -19,6 +19,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy

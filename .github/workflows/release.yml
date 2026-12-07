@@ -27,6 +27,9 @@ jobs:
       release_id: ${{ steps.release.outputs.release_id }}
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
         with:
           fetch-depth: 0
           ref: ${{ github.event.workflow_run.head_sha }}
@@ -160,6 +163,9 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
       - name: Setup Node
@@ -252,6 +258,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
       - name: Delete Release and Tag
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -269,6 +278,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
       - name: Setup Node
@@ -320,6 +332,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
       - name: Build snap package
