@@ -13,9 +13,9 @@
     "test:scan": "node --experimental-transform-types --test tests/*.test.ts",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build",
-    "tauri:build:microsoft-store": "tauri build --no-bundle --features msstore && tauri bundle --bundles msi,nsis --config src-tauri/tauri.microsoftstore.conf.json",
-    "tauri:build:linux": "tauri build --config src-tauri/tauri.linux.conf.json",
+    "tauri:build": "tauri build --config src-tauri/tauri.release.conf.json",
+    "tauri:build:microsoft-store": "tauri build --no-bundle --features msstore && tauri bundle --bundles msi,nsis --config src-tauri/tauri.microsoftstore.conf.json --config src-tauri/tauri.release.conf.json",
+    "tauri:build:linux": "tauri build --config src-tauri/tauri.linux.conf.json --config src-tauri/tauri.release.conf.json",
     "test:rename": "node --experimental-transform-types --test tests/rename.test.ts",
     "test:rename:ui": "npm run build && playwright test"
   },

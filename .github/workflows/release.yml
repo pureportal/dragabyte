@@ -27,12 +27,12 @@ jobs:
       release_id: ${{ steps.release.outputs.release_id }}
     steps:
       - uses: actions/checkout@v4
-      - name: Access PurePortal kit
-        shell: bash
-        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
         with:
           fetch-depth: 0
           ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Access PurePortal kit
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -163,11 +163,11 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Access PurePortal kit
         shell: bash
         run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -184,6 +184,8 @@ jobs:
         run: npm ci
       - name: Verify version sync
         run: npm run sync:version:check
+      - name: Generate third-party notices
+        uses: ./.github/actions/third-party-notices
       - name: Build and upload release assets
         id: tauri
         uses: tauri-apps/tauri-action@v0
@@ -193,6 +195,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/client
+          args: --config src-tauri/tauri.release.conf.json
           releaseId: ${{ needs.check-version.outputs.release_id }}
           tagName: v${{ needs.check-version.outputs.version }}
       - name: Generate SBOM
@@ -278,11 +281,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Access PurePortal kit
         shell: bash
         run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -294,6 +297,8 @@ jobs:
         run: npm ci
       - name: Verify version sync
         run: npm run sync:version:check
+      - name: Generate third-party notices
+        uses: ./.github/actions/third-party-notices
       - name: Build Microsoft Store offline installer
         run: npm run tauri:build:microsoft-store
       - name: Upload Microsoft Store installers to release
@@ -332,11 +337,22 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Access PurePortal kit
         shell: bash
         run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          node-version: lts/*
+          cache: npm
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Generate third-party notices
+        uses: ./.github/actions/third-party-notices
       - name: Build snap package
         uses: snapcore/action-build@v1
         id: snapcraft

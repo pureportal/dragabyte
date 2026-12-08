@@ -45,11 +45,14 @@ jobs:
         run: npm ci
       - name: Verify version sync
         run: npm run sync:version:check
+      - name: Generate third-party notices
+        uses: ./.github/actions/third-party-notices
       - name: Build Tauri installers
         id: tauri
         uses: tauri-apps/tauri-action@v0
         with:
           projectPath: apps/client
+          args: --config src-tauri/tauri.release.conf.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -138,6 +141,8 @@ jobs:
         run: npm ci
       - name: Verify version sync
         run: npm run sync:version:check
+      - name: Generate third-party notices
+        uses: ./.github/actions/third-party-notices
       - name: Build Microsoft Store offline installer
         run: npm run tauri:build:microsoft-store
       - name: Upload Microsoft Store artifacts
@@ -156,6 +161,17 @@ jobs:
       - name: Access PurePortal kit
         shell: bash
         run: git config --global url."https://x-access-token:${{ secrets.PUREPORTAL_KIT_TOKEN }}@github.com/pureportal/pureportal-kit".insteadOf "https://github.com/pureportal/pureportal-kit"
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Generate third-party notices
+        uses: ./.github/actions/third-party-notices
       - name: Build snap package
         uses: snapcore/action-build@v1
         id: snapcraft

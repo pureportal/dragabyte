@@ -1,0 +1,12 @@
+name: Third-party notices
+description: Generate THIRD_PARTY_NOTICES.md with the PurePortal kit
+runs:
+  using: composite
+  steps:
+    - uses: taiki-e/install-action@v2
+      with:
+        tool: cargo-about
+    - shell: bash
+      run: |
+        git clone --depth 1 https://github.com/pureportal/pureportal-kit ../pureportal-kit
+        npm run licenses:notices

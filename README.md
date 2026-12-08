@@ -94,7 +94,10 @@ npm run tauri:dev
 
 ### Build a release
 
+With [`pureportal-kit`](https://github.com/pureportal/pureportal-kit) checked out next to this repository and `cargo-about` installed:
+
 ```
+npm run licenses:notices
 npm run tauri:build
 ```
 
