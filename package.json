@@ -44,5 +44,8 @@
     "globals": "^17.12.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.70.0"
+  },
+  "overrides": {
+    "unzipper": "0.12.5"
   }
 }
