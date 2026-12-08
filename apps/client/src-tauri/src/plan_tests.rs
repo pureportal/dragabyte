@@ -19,7 +19,7 @@ fn token(exp: i64) -> String {
         "aud": SLUG,
         "sub": "hld_test",
         "plan": "plus",
-        "ent": ["duplicates", "snapshots.compare", "scans.scheduled", "reports.export", "cleanup.rules"],
+        "ent": ["reports.export"],
         "lim": {},
         "src": "purchase",
         "ch": "web",

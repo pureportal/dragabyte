@@ -1,11 +1,6 @@
 import { invokeCommand } from "../../lib/tauriInvoke";
 
-export type Entitlement =
-  | "duplicates"
-  | "snapshots.compare"
-  | "scans.scheduled"
-  | "reports.export"
-  | "cleanup.rules";
+export type Entitlement = "reports.export";
 
 export interface Offer {
   offerId: string;
@@ -18,7 +13,7 @@ export interface Offer {
 export interface PlanView {
   plan: string;
   entitlements: string[];
-  channel: "web" | "google-play" | "steam" | "msstore";
+  channel: "web" | "steam" | "msstore";
   subscription: boolean;
   offers: Offer[];
 }
