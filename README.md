@@ -256,6 +256,14 @@ The CLI and management server run without a desktop session or Tauri, including 
 
 See [terminal usage and architecture](docs/terminal.md) and [verification results](docs/terminal-verification.md).
 
+## Agents
+
+`dragabyte-cli mcp` is a local MCP server over stdio. Agents can list drives, scan folders, find the largest items and duplicate files, and get cleanup suggestions. Deleting moves an item to the recycle bin and asks you to confirm first.
+
+The Windows installers add Dragabyte to the PurePortal agent discovery file (`%APPDATA%\PurePortal\mcp-servers.json`) and remove it on uninstall. **Agents** in the app connects it to Claude, VS Code, Cursor or Machdoch. To add it by hand, run `dragabyte-cli mcp install` or point a client at `dragabyte-cli mcp`; `dragabyte-cli mcp uninstall` removes the entry. [Agent parity](docs/agent-parity.md) lists what agents can do compared with the app.
+
+After `npm run cli:build`, `npm run evals -- --harness claude` runs the agent evaluations in `evals/suite.ts` (`claude-no-search`, `codex` and `copilot` are the other harnesses).
+
 [^perf]: Performance can differ significantly between SSDs, HDDs, network drives, and restricted folders.
 
 ## Licence

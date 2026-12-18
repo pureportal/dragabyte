@@ -28,6 +28,7 @@
     "cli": "cargo run --manifest-path apps/client/src-tauri/Cargo.toml --bin dragabyte-cli --",
     "cli:build": "cargo build --manifest-path apps/client/src-tauri/Cargo.toml --release --bin dragabyte-cli",
     "cli:test": "cargo test --manifest-path apps/client/src-tauri/Cargo.toml --lib --bin dragabyte-cli --tests",
+    "evals": "pureportal-evals run evals/suite.ts --out evals/results",
     "sync:version": "node scripts/sync-version.cjs",
     "sync:version:check": "node scripts/sync-version.cjs --check",
     "bump:patch": "node scripts/bump-version.cjs patch",
@@ -38,6 +39,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@pureportal/evals": "0.20.0",
     "@types/node": "^22.20.2",
     "eslint": "^10.10.0",
     "eslint-plugin-react-hooks": "^7.1.1",

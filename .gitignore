@@ -19,6 +19,8 @@ apps/client/src-tauri/tauri-dev.pid
 apps/client/src-tauri/*.log
 apps/client/src-tauri/.cargo
 apps/client/src-tauri/.tauri
+apps/client/src-tauri/binaries/
+evals/results/
 # Tauri v2 generated files
 apps/client/src-tauri/gen/
 # Local settings
