@@ -106,6 +106,12 @@ Function DragabyteHasContextMenuRegistration
 FunctionEnd
 
 !macro NSIS_HOOK_POSTINSTALL
+  nsExec::Exec '"$INSTDIR\dragabyte-cli.exe" mcp install'
+  Pop $0
+  ${If} $0 <> 0
+    DetailPrint "Dragabyte could not add itself to the agent discovery file."
+  ${EndIf}
+
   ; Preserve the user's existing choice during updates and passive installs.
   Call DragabyteHasContextMenuRegistration
   Pop $1
@@ -126,6 +132,16 @@ FunctionEnd
 dragabyte_apply_menu:
   !insertmacro _DRAGABYTE_WRITE_CONTEXT_MENU "$0"
 dragabyte_skip_menu:
+!macroend
+
+!macro NSIS_HOOK_PREUNINSTALL
+  ${If} $UpdateMode <> 1
+    nsExec::Exec '"$INSTDIR\dragabyte-cli.exe" mcp uninstall'
+    Pop $0
+    ${If} $0 <> 0
+      DetailPrint "Dragabyte could not remove itself from the agent discovery file."
+    ${EndIf}
+  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL

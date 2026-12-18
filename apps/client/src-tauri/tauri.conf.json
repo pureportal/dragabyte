@@ -5,7 +5,7 @@
   "build": {
     "features": ["desktop"],
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "npm run sidecar && npm run build",
     "devUrl": "http://localhost:5173",
     "frontendDist": "../dist"
   },
@@ -28,6 +28,7 @@
     "createUpdaterArtifacts": true,
     "targets": ["deb", "rpm", "msi", "nsis"],
     "icon": ["icons/icon.png", "icons/icon.ico"],
+    "externalBin": ["binaries/dragabyte-cli"],
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper",
@@ -35,8 +36,12 @@
       },
       "wix": {
         "language": "en-US",
-        "fragmentPaths": ["./windows/fragments/context-menu.wxs"],
-        "componentRefs": ["DragabyteContextMenuEntries"]
+        "fragmentPaths": [
+          "./windows/fragments/context-menu.wxs",
+          "./windows/fragments/mcp-discovery.wxs"
+        ],
+        "componentRefs": ["DragabyteContextMenuEntries"],
+        "componentGroupRefs": ["DragabyteMcpDiscovery"]
       },
       "nsis": {
         "installMode": "perMachine",

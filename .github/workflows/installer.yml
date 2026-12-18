@@ -41,6 +41,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Access PurePortal packages
+        run: npm config set "//npm.pkg.github.com/:_authToken" "${{ secrets.PUREPORTAL_KIT_TOKEN }}"
       - name: Install frontend dependencies
         run: npm ci
       - name: Verify version sync
@@ -137,6 +139,8 @@ jobs:
           cache: npm
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+      - name: Access PurePortal packages
+        run: npm config set "//npm.pkg.github.com/:_authToken" "${{ secrets.PUREPORTAL_KIT_TOKEN }}"
       - name: Install frontend dependencies
         run: npm ci
       - name: Verify version sync
@@ -168,6 +172,8 @@ jobs:
           cache: npm
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+      - name: Access PurePortal packages
+        run: npm config set "//npm.pkg.github.com/:_authToken" "${{ secrets.PUREPORTAL_KIT_TOKEN }}"
       - name: Install frontend dependencies
         run: npm ci
       - name: Generate third-party notices

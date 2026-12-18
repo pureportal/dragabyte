@@ -29,6 +29,8 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny,cargo-about
+      - name: Access PurePortal packages
+        run: npm config set "//npm.pkg.github.com/:_authToken" "${{ secrets.PUREPORTAL_KIT_TOKEN }}"
       - run: npm ci --ignore-scripts
         working-directory: app
       - run: npm run licenses:check

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <ComponentGroup Id="DragabyteMcpDiscovery" />
+    <CustomAction Id="DragabyteAddMcpServer" Directory="INSTALLDIR" ExeCommand="&quot;[INSTALLDIR]dragabyte-cli.exe&quot; mcp install" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <CustomAction Id="DragabyteRemoveMcpServer" Directory="INSTALLDIR" ExeCommand="&quot;[INSTALLDIR]dragabyte-cli.exe&quot; mcp uninstall" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="DragabyteAddMcpServer" After="InstallFiles">NOT REMOVE</Custom>
+      <Custom Action="DragabyteRemoveMcpServer" Before="RemoveFiles">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>
