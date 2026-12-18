@@ -4,6 +4,7 @@ import ScanView from "./features/scan/ScanView";
 import BulkRenameView from "./features/bulk-rename/BulkRenameView";
 import EmptyFoldersView from "./features/empty-folders/EmptyFoldersView";
 import PlanView from "./features/plan/PlanView";
+import ConnectAgentView from "./features/connect-agent/ConnectAgentView";
 
 const rootRoute = new RootRoute({
   component: App,
@@ -33,7 +34,19 @@ const planRoute = new Route({
   component: PlanView,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, renameRoute, emptyFoldersRoute, planRoute]);
+const connectAgentRoute = new Route({
+  getParentRoute: () => rootRoute,
+  path: "/connect-agent",
+  component: ConnectAgentView,
+});
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  renameRoute,
+  emptyFoldersRoute,
+  planRoute,
+  connectAgentRoute,
+]);
 
 export const router = new Router({
   routeTree,

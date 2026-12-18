@@ -1,5 +1,6 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod agents;
 mod plan;
 
 use dragabyte::disk::{compute_disk_usage, DiskUsageSnapshot};
@@ -1594,6 +1595,8 @@ fn main() {
             remote_status,
             get_tcp_status,
             batch_rename,
+            agents::agent_server,
+            agents::open_agent_link,
             plan::plan_state,
             plan::plan_refresh,
             plan::plan_upgrade,

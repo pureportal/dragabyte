@@ -193,6 +193,12 @@ const App = (): JSX.Element => {
           >
             Plan
           </Link>
+          <Link
+            to="/connect-agent"
+            className="hover:text-slate-100 transition-colors [&.active]:text-cyan-400"
+          >
+            Agents
+          </Link>
         </nav>
 
         <div className="flex-1" data-tauri-drag-region />
