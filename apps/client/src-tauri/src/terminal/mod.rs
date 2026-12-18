@@ -2,6 +2,7 @@ mod args;
 mod explorer;
 mod format;
 mod index;
+mod mcp;
 mod report;
 mod view;
 mod worker;
@@ -10,7 +11,7 @@ use crate::{
     disk::compute_disk_usage,
     remote::{start_remote_server, TcpConfig},
 };
-use args::{Action as Command, Cli, ExploreArgs};
+use args::{Action as Command, Cli, ExploreArgs, McpAction};
 use clap::Parser;
 use crossterm::event::{self, Event, KeyEventKind};
 use explorer::{Action, Explorer};
@@ -50,6 +51,13 @@ pub fn run() -> Result<u8, String> {
             Ok(0)
         }
         Some(Command::Scan { options, json, top }) => report::run(options, json, top, interrupted),
+        Some(Command::Mcp { action: None }) => mcp::serve(),
+        Some(Command::Mcp {
+            action: Some(McpAction::Install),
+        }) => mcp::install(),
+        Some(Command::Mcp {
+            action: Some(McpAction::Uninstall),
+        }) => mcp::uninstall(),
         None if io::stdin().is_terminal()
             && io::stdout().is_terminal()
             && std::env::var("TERM").as_deref() != Ok("dumb") =>

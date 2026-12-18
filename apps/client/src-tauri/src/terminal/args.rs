@@ -38,6 +38,19 @@ pub(super) enum Action {
         #[arg(long, env = "DRAGABYTE_TCP_TOKEN", hide_env_values = true)]
         token: Option<String>,
     },
+    #[command(about = "Run the MCP server for agents over stdio")]
+    Mcp {
+        #[command(subcommand)]
+        action: Option<McpAction>,
+    },
+}
+
+#[derive(Subcommand)]
+pub(super) enum McpAction {
+    #[command(about = "Add the MCP server to the discovery file agents read")]
+    Install,
+    #[command(about = "Remove the MCP server from the discovery file")]
+    Uninstall,
 }
 
 #[derive(Args, Clone)]

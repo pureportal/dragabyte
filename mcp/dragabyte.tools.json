@@ -1,0 +1,581 @@
+{
+  "slug": "dragabyte",
+  "tools": [
+    {
+      "name": "list_drives",
+      "title": "List drives",
+      "description": "The drives of this computer with their total and free space.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "freeBytes": {
+                  "type": "integer"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "totalBytes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "totalBytes",
+                "freeBytes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List drives"
+      }
+    },
+    {
+      "name": "scan_folder",
+      "title": "Scan a folder",
+      "description": "Scans a folder and everything in it, then returns its size, file and folder counts and its largest entries. The other tools reuse the scan; scan again after files change.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "exclude": {
+            "description": "Case-insensitive regular expressions of paths to leave out, with their contents.",
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "path": {
+            "description": "Absolute path of a folder or file.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "durationMs": {
+            "type": "integer"
+          },
+          "fileCount": {
+            "type": "integer"
+          },
+          "folderCount": {
+            "type": "integer"
+          },
+          "largest": {
+            "items": {
+              "properties": {
+                "fileCount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "folderCount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "enum": [
+                    "file",
+                    "folder"
+                  ],
+                  "type": "string"
+                },
+                "modified": {
+                  "description": "Milliseconds since the Unix epoch.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "sizeBytes": {
+                  "description": "null for a folder no scan covers.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "name",
+                "kind",
+                "sizeBytes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "path": {
+            "type": "string"
+          },
+          "skippedEntries": {
+            "description": "Entries that could not be read; totals leave them out.",
+            "type": "integer"
+          },
+          "totalBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "totalBytes",
+          "fileCount",
+          "folderCount",
+          "skippedEntries",
+          "durationMs",
+          "largest"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Scan a folder"
+      }
+    },
+    {
+      "name": "get_item",
+      "title": "Get a file or folder",
+      "description": "Size, modification time and, for a scanned folder, file and folder counts of one file or folder.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Absolute path of a folder or file.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "fileCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "folderCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "file",
+              "folder"
+            ],
+            "type": "string"
+          },
+          "modified": {
+            "description": "Milliseconds since the Unix epoch.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "description": "null for a folder no scan covers.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "name",
+          "kind",
+          "sizeBytes"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get a file or folder"
+      }
+    },
+    {
+      "name": "list_largest_items",
+      "title": "List the largest items",
+      "description": "The largest files or folders anywhere inside a folder, largest first. Scans the folder when no scan covers it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor of the previous page.",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "kind": {
+            "description": "files when omitted.",
+            "enum": [
+              "files",
+              "folders"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "description": "20 when omitted.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path of a folder or file.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "fileCount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "folderCount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "enum": [
+                    "file",
+                    "folder"
+                  ],
+                  "type": "string"
+                },
+                "modified": {
+                  "description": "Milliseconds since the Unix epoch.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "sizeBytes": {
+                  "description": "null for a folder no scan covers.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "name",
+                "kind",
+                "sizeBytes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List the largest items"
+      }
+    },
+    {
+      "name": "find_duplicates",
+      "title": "Find duplicate files",
+      "description": "Groups of files inside a folder with identical content, the groups that free the most space first. Compares only files of at least minSizeBytes (1 MiB when omitted); lower it to find copies of small files such as documents. Scans the folder when no scan covers it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor of the previous page.",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "limit": {
+            "description": "20 when omitted.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minSizeBytes": {
+            "description": "Smallest file size to compare; 1 MiB when omitted.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path of a folder or file.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "paths": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "reclaimableBytes": {
+                  "description": "Space freed by keeping one copy.",
+                  "type": "integer"
+                },
+                "sizeBytes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "sizeBytes",
+                "reclaimableBytes",
+                "paths"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Find duplicate files"
+      }
+    },
+    {
+      "name": "suggest_cleanup",
+      "title": "Suggest what to clean up",
+      "description": "Caches, temporary files, build output, old large files and installers in Downloads inside a folder, largest first, each with the reason. Check each before deleting it. Scans the folder when no scan covers it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "nextCursor of the previous page.",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "limit": {
+            "description": "20 when omitted.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path of a folder or file.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "file",
+                    "folder"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "sizeBytes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "kind",
+                "reason",
+                "sizeBytes"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Suggest what to clean up"
+      }
+    },
+    {
+      "name": "delete_item",
+      "title": "Move to the recycle bin",
+      "description": "Moves a file or folder to the recycle bin (the Trash on macOS and Linux) after the user confirms. Nothing is deleted permanently.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Absolute path of a folder or file.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "description": "Path of the item moved to the recycle bin.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Move to the recycle bin"
+      }
+    }
+  ],
+  "views": [],
+  "events": []
+}
