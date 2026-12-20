@@ -13,7 +13,6 @@ const MAX_LIMIT: usize = 100;
 const MAX_PATH: usize = 4096;
 const MAX_EXCLUDES: usize = 20;
 const MAX_PATTERN: usize = 200;
-const DEFAULT_DUPLICATE_SIZE: u64 = 1024 * 1024;
 
 pub(super) struct ToolError {
     pub code: &'static str,
@@ -118,7 +117,7 @@ const TOOLS: [Tool; 7] = [
     Tool {
         name: "scan_folder",
         title: "Scan a folder",
-        description: "Scans a folder and everything in it, then returns its size, file and folder counts and its largest entries. The other tools reuse the scan; scan again after files change.",
+        description: "Scans a folder and everything in it, then returns its size, file and folder counts and its ten largest entries; list_largest_items lists every file or folder by size. The other tools reuse the scan; scan again after files change.",
         effect: Effect::Read,
         input: scan_input,
         output: scan_output,
@@ -136,7 +135,7 @@ const TOOLS: [Tool; 7] = [
     Tool {
         name: "list_largest_items",
         title: "List the largest items",
-        description: "The largest files or folders anywhere inside a folder, largest first. Scans the folder when no scan covers it.",
+        description: "Files or folders anywhere inside a folder by size, largest first, so the last page ends with the smallest. Scans the folder when no scan covers it.",
         effect: Effect::Read,
         input: largest_input,
         output: || list_output(entry_schema()),
@@ -145,7 +144,7 @@ const TOOLS: [Tool; 7] = [
     Tool {
         name: "find_duplicates",
         title: "Find duplicate files",
-        description: "Groups of files inside a folder with identical content, the groups that free the most space first. Compares only files of at least minSizeBytes (1 MiB when omitted); lower it to find copies of small files such as documents. Scans the folder when no scan covers it.",
+        description: "Groups of files inside a folder with identical content, the groups that free the most space first. Compares every file that is not empty; set minSizeBytes to skip small files in very large folders. Scans the folder when no scan covers it.",
         effect: Effect::Read,
         input: duplicates_input,
         output: || list_output(duplicate_schema()),
@@ -226,7 +225,7 @@ fn duplicates_input() -> Value {
     object(
         json!({
             "path": path_property(),
-            "minSizeBytes": { "type": "integer", "minimum": 1, "description": "Smallest file size to compare; 1 MiB when omitted." },
+            "minSizeBytes": { "type": "integer", "minimum": 1, "description": "Skip files smaller than this; every file that is not empty when omitted." },
             "limit": limit_property(),
             "cursor": cursor_property(),
         }),
@@ -540,10 +539,7 @@ fn find_duplicates(scans: &mut Scans, arguments: Value) -> Result<Value, ToolErr
     let arguments: DuplicateArguments = parse(arguments)?;
     let limit = limit(arguments.limit)?;
     let offset = offset(arguments.cursor)?;
-    let min_size = arguments
-        .min_size_bytes
-        .unwrap_or(DEFAULT_DUPLICATE_SIZE)
-        .max(1);
+    let min_size = arguments.min_size_bytes.unwrap_or(1).max(1);
     let (scan, folder) = scans.folder(folder_path(&arguments.path)?)?;
     Ok(page(
         cleanup::duplicates(scan, folder, min_size),

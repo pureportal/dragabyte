@@ -59,7 +59,7 @@
     {
       "name": "scan_folder",
       "title": "Scan a folder",
-      "description": "Scans a folder and everything in it, then returns its size, file and folder counts and its largest entries. The other tools reuse the scan; scan again after files change.",
+      "description": "Scans a folder and everything in it, then returns its size, file and folder counts and its ten largest entries; list_largest_items lists every file or folder by size. The other tools reuse the scan; scan again after files change.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -258,7 +258,7 @@
     {
       "name": "list_largest_items",
       "title": "List the largest items",
-      "description": "The largest files or folders anywhere inside a folder, largest first. Scans the folder when no scan covers it.",
+      "description": "Files or folders anywhere inside a folder by size, largest first, so the last page ends with the smallest. Scans the folder when no scan covers it.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -372,7 +372,7 @@
     {
       "name": "find_duplicates",
       "title": "Find duplicate files",
-      "description": "Groups of files inside a folder with identical content, the groups that free the most space first. Compares only files of at least minSizeBytes (1 MiB when omitted); lower it to find copies of small files such as documents. Scans the folder when no scan covers it.",
+      "description": "Groups of files inside a folder with identical content, the groups that free the most space first. Compares every file that is not empty; set minSizeBytes to skip small files in very large folders. Scans the folder when no scan covers it.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -388,7 +388,7 @@
             "type": "integer"
           },
           "minSizeBytes": {
-            "description": "Smallest file size to compare; 1 MiB when omitted.",
+            "description": "Skip files smaller than this; every file that is not empty when omitted.",
             "minimum": 1,
             "type": "integer"
           },
