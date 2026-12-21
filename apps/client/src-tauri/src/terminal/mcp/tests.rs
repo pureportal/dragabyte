@@ -70,6 +70,23 @@ fn lists_tools_with_annotations_and_cache_hints() {
 }
 
 #[test]
+fn lists_the_tools_of_the_committed_snapshot() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../openapi/dragabyte.tools.json");
+    let committed: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    let mut session = Session::default();
+    let listed = request(
+        &mut session,
+        &mut Answering(Value::Null),
+        "tools/list",
+        json!({ "_meta": modern_meta(false) }),
+    );
+    assert_eq!(
+        listed["result"]["tools"], committed["tools"],
+        "tools/list differs from openapi/dragabyte.tools.json"
+    );
+}
+
+#[test]
 fn finds_large_items_duplicates_and_cleanup() {
     let folder = tempfile::tempdir().unwrap();
     let root = folder.path();
