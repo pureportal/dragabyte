@@ -3495,7 +3495,7 @@ dependencies = [
 [[package]]
 name = "pureportal-billing"
 version = "0.1.0"
-source = "git+https://github.com/pureportal/pureportal-kit?rev=2eacb763869e09d450ce9f517982746f94c5929a#2eacb763869e09d450ce9f517982746f94c5929a"
+source = "git+https://github.com/pureportal/pureportal-kit?rev=711fb11d02dcef49fead482d0d2b426846c15d7a#711fb11d02dcef49fead482d0d2b426846c15d7a"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -3510,7 +3510,7 @@ dependencies = [
 [[package]]
 name = "pureportal-billing-catalog"
 version = "0.1.0"
-source = "git+https://github.com/pureportal/pureportal-kit?rev=2eacb763869e09d450ce9f517982746f94c5929a#2eacb763869e09d450ce9f517982746f94c5929a"
+source = "git+https://github.com/pureportal/pureportal-kit?rev=711fb11d02dcef49fead482d0d2b426846c15d7a#711fb11d02dcef49fead482d0d2b426846c15d7a"
 dependencies = [
  "serde",
  "serde_json",
@@ -3519,7 +3519,7 @@ dependencies = [
 [[package]]
 name = "pureportal-discovery"
 version = "0.1.0"
-source = "git+https://github.com/pureportal/pureportal-kit?rev=c50d7bdc70d046336368782eeab82897aee46abf#c50d7bdc70d046336368782eeab82897aee46abf"
+source = "git+https://github.com/pureportal/pureportal-kit?rev=711fb11d02dcef49fead482d0d2b426846c15d7a#711fb11d02dcef49fead482d0d2b426846c15d7a"
 dependencies = [
  "base64 0.22.1",
  "serde_json",
@@ -3528,7 +3528,7 @@ dependencies = [
 [[package]]
 name = "pureportal-steam"
 version = "0.1.0"
-source = "git+https://github.com/pureportal/pureportal-kit?rev=2eacb763869e09d450ce9f517982746f94c5929a#2eacb763869e09d450ce9f517982746f94c5929a"
+source = "git+https://github.com/pureportal/pureportal-kit?rev=711fb11d02dcef49fead482d0d2b426846c15d7a#711fb11d02dcef49fead482d0d2b426846c15d7a"
 dependencies = [
  "pureportal-billing",
  "steamworks",
@@ -4961,7 +4961,7 @@ dependencies = [
 [[package]]
 name = "tauri-plugin-pureportal-steam"
 version = "0.1.0"
-source = "git+https://github.com/pureportal/pureportal-kit?rev=2eacb763869e09d450ce9f517982746f94c5929a#2eacb763869e09d450ce9f517982746f94c5929a"
+source = "git+https://github.com/pureportal/pureportal-kit?rev=711fb11d02dcef49fead482d0d2b426846c15d7a#711fb11d02dcef49fead482d0d2b426846c15d7a"
 dependencies = [
  "pureportal-billing",
  "pureportal-steam",

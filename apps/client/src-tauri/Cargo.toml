@@ -36,11 +36,11 @@ clap = { version = "4.6", features = ["derive", "env"], optional = true }
 ratatui = { version = "0.30", default-features = false, features = ["crossterm", "crossterm_0_29"], optional = true }
 crossterm = { version = "0.29", optional = true }
 ctrlc = { version = "3.5", features = ["termination"], optional = true }
-pureportal-discovery = { git = "https://github.com/pureportal/pureportal-kit", rev = "c50d7bdc70d046336368782eeab82897aee46abf", optional = true }
+pureportal-discovery = { git = "https://github.com/pureportal/pureportal-kit", rev = "711fb11d02dcef49fead482d0d2b426846c15d7a", optional = true }
 trash = { version = "5", optional = true }
 tauri-plugin-opener = { version = "2", optional = true }
-pureportal-billing = { git = "https://github.com/pureportal/pureportal-kit", rev = "2eacb763869e09d450ce9f517982746f94c5929a", default-features = false, optional = true }
-tauri-plugin-pureportal-steam = { git = "https://github.com/pureportal/pureportal-kit", rev = "2eacb763869e09d450ce9f517982746f94c5929a", optional = true }
+pureportal-billing = { git = "https://github.com/pureportal/pureportal-kit", rev = "711fb11d02dcef49fead482d0d2b426846c15d7a", default-features = false, optional = true }
+tauri-plugin-pureportal-steam = { git = "https://github.com/pureportal/pureportal-kit", rev = "711fb11d02dcef49fead482d0d2b426846c15d7a", optional = true }
 steamworks = { version = "0.13.1", optional = true }
 tokio = { version = "1", features = ["time"], optional = true }
 

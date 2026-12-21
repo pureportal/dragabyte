@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@pureportal/evals": "0.20.0",
+    "@pureportal/evals": "0.28.0",
     "@types/node": "^22.20.2",
     "eslint": "^10.10.0",
     "eslint-plugin-react-hooks": "^7.1.1",
