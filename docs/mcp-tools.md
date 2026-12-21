@@ -1,6 +1,6 @@
 # Dragabyte MCP tools
 
-Generated from `mcp/dragabyte.tools.json`.
+Generated from `openapi/dragabyte.tools.json`.
 
 ## Tools
 
