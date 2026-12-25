@@ -35,7 +35,6 @@
     <link rel="stylesheet" href="./src/styles.css" />
     <link rel="stylesheet" href="./src/home.css" />
     <script type="module" src="./src/language.ts"></script>
-    <script type="module" src="./src/consent.ts"></script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -104,6 +103,7 @@
       <section
         class="story-row page-width"
         id="features"
+        data-analytics-section="features"
         aria-labelledby="explore-title"
       >
         <div class="section-copy">
@@ -139,6 +139,7 @@
       <section
         class="story-row story-flip page-width"
         id="rename"
+        data-analytics-section="rename"
         aria-labelledby="rename-title"
       >
         <div class="section-copy">
@@ -174,6 +175,7 @@
       <section
         class="story-row page-width"
         id="cleanup"
+        data-analytics-section="cleanup"
         aria-labelledby="cleanup-title"
       >
         <div class="section-copy">
@@ -227,6 +229,7 @@
       <section
         class="terminal-section"
         id="terminal"
+        data-analytics-section="terminal"
         aria-labelledby="terminal-title"
       >
         <div class="split-layout page-width">
@@ -265,6 +268,7 @@
       <section
         class="download-section page-width"
         id="download"
+        data-analytics-section="download"
         aria-labelledby="download-title"
       >
         <div class="section-heading">
@@ -364,7 +368,8 @@
         <a href="https://github.com/pureportal/dragabyte">GitHub</a>
         <a href="./imprint/">Imprint</a>
         <a href="./privacy/">Privacy</a>
-        <a href="https://pureportal.io/terms">Terms</a>
+        <button type="button" data-analytics-settings>Privacy settings</button>
+        <a href="https://account.pureportal.io/legal/terms/dragabyte?lang=en">Terms</a>
         <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </nav>
     </footer>

@@ -18,7 +18,6 @@
     <link rel="stylesheet" href="../src/styles.css" />
     <link rel="stylesheet" href="../src/legal.css" />
     <script type="module" src="../src/language.ts"></script>
-    <script type="module" src="../src/consent.ts"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -48,7 +47,7 @@
     <main id="main" class="legal-page page-width" tabindex="-1">
       <div class="legal-heading">
         <h1>Privacy policy</h1>
-        <p>Updated <time datetime="2026-11-25">25 November 2026</time></p>
+        <p>Updated <time datetime="2026-12-25">25 December 2026</time></p>
       </div>
       <div class="legal-layout">
         <nav class="legal-navigation" aria-label="Privacy policy sections">
@@ -95,48 +94,54 @@
           <section id="analytics" aria-labelledby="analytics-title">
             <h2 id="analytics-title">Analytics</h2>
             <p>
-              With your consent, we use Swetrix on our instance at
-              swetrix.pureportal.io to understand website use and diagnose
-              problems. It records page paths, referring sites, campaign tags,
-              language, time zone, section views, download and other link clicks,
-              page loading times, and JavaScript error types and locations.
-              Download events include the platform, package format, and version.
-              Error messages and stack traces are not sent.
+              If you agree, we measure with Mimorii, a service we run ourselves,
+              how this website is used so that we can improve it. It records
+              pages, time on page, scroll depth, sections viewed, downloads,
+              clicks and their position, loading times and JavaScript errors, the
+              site you came from, campaign details in the link you opened, and
+              your browser, operating system, device type, screen width, language
+              and the country your time zone suggests.
             </p>
             <p>
-              Analytics requests transmit your IP address and browser information
-              to the instance and its hosting and network providers. Swetrix uses
-              connection data to distinguish visits and derive device information
-              and approximate location. We do not use tracking cookies, account
-              identifiers, or session recordings. Page paths exclude URL
-              queries and fragments; only the campaign tags described above are
-              included separately.
+              A random ID stays in your browser for six months so that we
+              recognize return visits. Your IP address is processed to transmit
+              the data but is not stored in Mimorii. We delete clicks after 90
+              days and other data about your visits after 13 months.
             </p>
             <p>
-              Analytics starts only after you accept. Rejecting leaves it off;
-              the website and downloads work either way. You can change your
-              choice or withdraw consent through Privacy settings in the footer.
-              Withdrawal stops further collection and does not affect processing
-              that took place before withdrawal. The legal basis is
-              <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+              The legal basis is your consent (<a
+                href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
                 >Article 6(1)(a) GDPR</a
-              >.
+              >
+              and Section 25(1) TDDDG). The website and downloads work the same
+              without it. You can withdraw it at any time in the privacy settings
+              here or in the footer. We then stop measuring and delete the random
+              ID and the visits recorded with it. Withdrawal does not affect
+              processing that took place before.
             </p>
             <p>
-              Your choice is stored in this browser until you change it or clear
-              the site’s browser storage. This preference is used only to remember
-              your decision and is not sent to Swetrix.
+              If your browser sends Do Not Track or Global Privacy Control, we
+              neither ask nor measure. We store your choice in your browser for
+              six months to respect it (Section 25(2) no. 2 TDDDG).
+            </p>
+            <button type="button" data-analytics-settings>
+              Privacy settings
+            </button>
+            <p>
+              Independently of this, the web server counts page loads as hourly
+              totals per page, source, device type, browser, operating system and
+              language, using only what your browser sends to load the page.
+              Nothing is stored in or read from your browser for this, and the
+              totals contain neither IP address nor ID. The legal basis is
+              Article 6(1)(f) GDPR: our legitimate interest in knowing how much
+              the website is used.
             </p>
             <p>
               When you switch between English and German, the site stores your
               language in this browser so later visits open in that language.
-              It stays on your device and is not sent to us or to Swetrix.
               Without a stored choice, the site uses your browser’s language
               setting to pick English or German.
             </p>
-            <button class="consent-settings" type="button" data-consent-settings hidden>
-              Privacy settings
-            </button>
           </section>
           <section id="app" aria-labelledby="app-title">
             <h2 id="app-title">Downloads and app</h2>
@@ -248,7 +253,8 @@
         <a href="https://github.com/pureportal/dragabyte">GitHub</a
         ><a href="../imprint/">Imprint</a
         ><a href="./" aria-current="page">Privacy</a
-        ><a href="https://pureportal.io/terms">Terms</a>
+        ><button type="button" data-analytics-settings>Privacy settings</button
+        ><a href="https://account.pureportal.io/legal/terms/dragabyte?lang=en">Terms</a>
       </nav>
     </footer>
   </body>

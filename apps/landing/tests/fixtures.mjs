@@ -4,8 +4,6 @@ import { fileURLToPath } from "node:url";
 import { test as base } from "@playwright/test";
 
 export const site = "https://dragabyte.app";
-export const collector = "https://swetrix.pureportal.io/backend/v1/log";
-export const consentKey = "dragabyte.analytics-consent";
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const contentTypes = {
   ".html": "text/html",
@@ -31,16 +29,17 @@ export async function assetResponse(url) {
 }
 
 export const test = base.extend({
-  events: async ({ context }, use) => {
-    const events = [];
+  externalRequests: async ({ context }, use) => {
+    const externalRequests = [];
+    await context.route("**/*", async (route) => {
+      externalRequests.push(route.request().url());
+      await route.abort();
+    });
     await context.route(`${site}/**`, async (route) => {
       await route.fulfill(await assetResponse(route.request().url()));
     });
-    await context.route(`${collector}**`, async (route) => {
-      const request = route.request();
-      events.push({ url: request.url(), payload: request.postDataJSON(), headers: request.headers() });
-      await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
-    });
+    await context.route(`${site}/mimorii/script.js`, (route) =>
+      route.fulfill({ contentType: "text/javascript", body: "" }));
     await context.route("https://github.com/**", async (route) => {
       await route.fulfill({
         status: 200,
@@ -49,7 +48,7 @@ export const test = base.extend({
         body: "download fixture",
       });
     });
-    await use(events);
+    await use(externalRequests);
   },
 });
 

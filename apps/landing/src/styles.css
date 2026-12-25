@@ -22,6 +22,11 @@
   --night: #060d1a;
   --surface: #fcfdf9;
   --surface-tint: #edf4e4;
+  --analytics-background: var(--surface);
+  --analytics-text: var(--ink);
+  --analytics-border: var(--line);
+  --analytics-accent: var(--accent);
+  --analytics-radius: 10px;
 }
 
 * {
@@ -274,6 +279,23 @@ nav a:hover {
   justify-content: end;
   gap: 0 25px;
   font-size: 13px;
+}
+[data-analytics-settings] {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+[data-analytics-settings]:hover {
+  color: var(--accent);
+}
+@media (scripting: none) {
+  [data-analytics-settings] {
+    display: none;
+  }
 }
 
 @media (min-width: 1700px) {

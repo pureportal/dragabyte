@@ -1,13 +1,12 @@
 import { test, expect, site } from "./fixtures.mjs";
 
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-  test(`pages, images and touch targets fit at ${width}px`, async ({ page, events }) => {
+  test(`pages, images and touch targets fit at ${width}px`, async ({ page, externalRequests }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const route of ["/", "/imprint/", "/privacy/", "/de/", "/de/imprint/", "/de/privacy/"]) {
       await page.goto(`${site}${route}`);
       if (await page.getByRole("dialog").isVisible()) {
-        await page.locator('[data-choice="rejected"]').click();
-      }
+          }
       await page.locator("img").evaluateAll((images) => {
         images.forEach((image) => { image.loading = "eager"; });
       });
@@ -26,11 +25,11 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         expect(control.height, `${route}: ${control.text}`).toBeGreaterThanOrEqual(44);
       }
     }
-    expect(events).toEqual([]);
+    expect(externalRequests).toEqual([]);
   });
 }
 
-test("legal navigation, section links and full-size screenshots work", async ({ page, events }) => {
+test("legal navigation, section links and full-size screenshots work", async ({ page, externalRequests }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -38,7 +37,6 @@ test("legal navigation, section links and full-size screenshots work", async ({ 
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(site);
-  await page.getByRole("button", { name: "Reject", exact: true }).click();
   const screenshots = await page.locator("[data-screenshot]").count();
   for (let index = 0; index < screenshots; index += 1) {
     await page.locator("[data-screenshot]").nth(index).click();
@@ -56,5 +54,5 @@ test("legal navigation, section links and full-size screenshots work", async ({ 
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Download", exact: false }).click();
   await expect(page.getByRole("heading", { name: "Get Dragabyte." })).toBeInViewport();
   expect(errors).toEqual([]);
-  expect(events).toEqual([]);
+  expect(externalRequests).toEqual([]);
 });

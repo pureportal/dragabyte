@@ -134,3 +134,16 @@
     gap: 0 24px;
   }
 }
+.legal-content [data-analytics-settings] {
+  margin-top: 16px;
+  padding-inline: 16px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+.legal-content [data-analytics-settings]:hover {
+  background: var(--surface-tint);
+}

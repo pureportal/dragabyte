@@ -26,6 +26,22 @@ export default defineConfig({
       },
     },
     {
+      name: "landing-analytics",
+      transformIndexHtml: (_html, { path }) => [
+        {
+          tag: "script",
+          attrs: {
+            defer: true,
+            src: "/mimorii/script.js",
+            "data-site": "mim_site_6JtB1OMCGbduLu-G",
+            "data-consent": "ask",
+            "data-name": "Dragabyte",
+            "data-privacy": path.startsWith("/de/") ? "/de/privacy/" : "/privacy/",
+          },
+        },
+      ],
+    },
+    {
       name: "landing-security-txt",
       generateBundle() {
         const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);

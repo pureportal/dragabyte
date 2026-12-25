@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 
+const measurementScript = "/mimorii/script.js";
+
 export async function verifyLandingContent(base) {
   const pages = new Map();
   const assets = new Set();
@@ -12,8 +14,8 @@ export async function verifyLandingContent(base) {
     ["de/privacy/", /<title>Datenschutzerklärung — Dragabyte<\/title>/],
   ];
   const homes = [
-    ["", "https://pureportal.io/terms"],
-    ["de/", "https://pureportal.io/de/terms"],
+    ["", "https://account.pureportal.io/legal/terms/dragabyte?lang=en"],
+    ["de/", "https://account.pureportal.io/legal/terms/dragabyte?lang=de"],
   ];
 
   for (const [route, title] of routes) {
@@ -40,7 +42,9 @@ export async function verifyLandingContent(base) {
     for (const [tag] of html.matchAll(/<(?:img|link|script)\b[^>]*>|<a\b[^>]*data-screenshot[^>]*>/g)) {
       if (/rel="(?:alternate|canonical)"/.test(tag)) continue;
       const reference = /(?:src|href)="([^"]+)"/.exec(tag)?.[1];
-      if (reference) assets.add(new URL(reference, url).href);
+      if (reference && reference !== measurementScript) {
+        assets.add(new URL(reference, url).href);
+      }
     }
   }
 
