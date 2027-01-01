@@ -2,7 +2,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { LoaderCircle, X } from "lucide-react";
 import { useState } from "react";
 import { ConfirmModal } from "../../components/ConfirmModal";
-import { toErrorMessage } from "../../lib/utils";
+import { cn, toErrorMessage } from "../../lib/utils";
 import { FolderPreview } from "./FolderPreview";
 import { FolderSidebar, folderButtonClass } from "./FolderSidebar";
 import { buildOptions } from "./model";
@@ -67,53 +67,68 @@ export default function EmptyFoldersView() {
           onSelect={folders.select}
           onRemove={setConfirmation}
         />
-        {folders.error && (
-          <div
-            role="alert"
-            className="flex items-center gap-2 border-t border-rose-900/40 bg-rose-950/20 px-3 py-2 text-xs text-rose-300"
-          >
-            <span className="flex-1">{folders.error}</span>
-            <button
-              aria-label="Dismiss error"
-              onClick={() => folders.setError("")}
-            >
-              <X size={14} />
-            </button>
-          </div>
-        )}
-        {(busy || folders.result) && (
+        <div
+          className={cn(
+            "flex h-12 shrink-0 items-center gap-3 border-t border-slate-800 px-3 text-xs text-slate-300",
+            folders.error && "border-rose-900/40 bg-rose-950/20",
+          )}
+        >
           <div
             role="status"
-            className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-800 px-3 py-2 text-xs text-slate-300"
+            className={cn(
+              "flex min-w-0 items-center gap-2",
+              !folders.error && "flex-1",
+            )}
           >
             {busy ? (
               <>
-                <LoaderCircle size={14} className="animate-spin text-sky-400" />
-                <span>
+                <LoaderCircle
+                  size={14}
+                  className="shrink-0 animate-spin text-sky-400"
+                />
+                <span className="shrink-0 tabular-nums">
                   {folders.activity === "finding"
                     ? `${folders.progress?.processed ?? 0} folders checked · ${folders.progress?.found ?? 0} found`
                     : `${folders.progress?.processed ?? 0} of ${folders.progress?.total ?? folders.selected.size} folders processed`}
                 </span>
-                <button
-                  className={folderButtonClass + " ml-auto"}
-                  onClick={() => void folders.cancel()}
-                >
-                  Cancel
-                </button>
-                {folders.progress?.path && (
+                {!folders.error && (
                   <span
-                    className="w-full truncate text-slate-500"
-                    title={folders.progress.path}
+                    className="min-w-0 truncate text-slate-500"
+                    title={folders.progress?.path}
                   >
-                    {folders.progress.path}
+                    {folders.progress?.path}
                   </span>
                 )}
               </>
-            ) : (
+            ) : folders.error ? null : (
               folders.result
             )}
           </div>
-        )}
+          {folders.error && (
+            <div
+              role="alert"
+              className="flex min-w-0 flex-1 items-center gap-2 text-rose-300"
+            >
+              <span className="line-clamp-2 flex-1" title={folders.error}>
+                {folders.error}
+              </span>
+              <button
+                aria-label="Dismiss error"
+                onClick={() => folders.setError("")}
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+          {busy && (
+            <button
+              className={folderButtonClass}
+              onClick={() => void folders.cancel()}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </div>
       <FolderSidebar
         sources={sources}

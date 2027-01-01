@@ -125,7 +125,7 @@ const Treemap = ({
           <div
             key={r.node.path}
             onClick={() => onSelect(r.node)}
-            className={`absolute border border-slate-900/50 transition-all hover:brightness-110 cursor-pointer flex items-center justify-center overflow-hidden rounded-xs shadow-xs
+            className={`absolute border border-slate-900/50 transition-[filter,opacity] hover:brightness-110 cursor-pointer flex items-center justify-center overflow-hidden rounded-xs shadow-xs
                     ${colorClass}
                     ${isSelected ? "ring-2 ring-white/80 z-10" : "opacity-80"}
                 `}

@@ -145,7 +145,7 @@ export function ImportDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="import-title"
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl"
+        className="flex h-[min(90vh,38rem)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl"
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.stopPropagation();
@@ -181,25 +181,25 @@ export function ImportDialog({
             <X size={18} />
           </button>
         </div>
-        <div className="min-h-0 overflow-y-auto p-5 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              className={buttonClass}
-              disabled={picking}
-              onClick={() => void pick(false)}
-            >
-              <File size={14} /> Choose files
-            </button>
-            <button
-              className={buttonClass}
-              disabled={picking}
-              onClick={() => void pick(true)}
-            >
-              <Folder size={14} /> Choose folders
-            </button>
-          </div>
-          {sources.length > 0 && (
-            <div className="max-h-24 overflow-y-auto space-y-1">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 space-y-4 [scrollbar-gutter:stable]">
+          <div className="flex gap-2">
+            <div className="flex flex-col gap-2">
+              <button
+                className={buttonClass}
+                disabled={picking}
+                onClick={() => void pick(false)}
+              >
+                <File size={14} /> Choose files
+              </button>
+              <button
+                className={buttonClass}
+                disabled={picking}
+                onClick={() => void pick(true)}
+              >
+                <Folder size={14} /> Choose folders
+              </button>
+            </div>
+            <div className="h-[68px] min-w-0 flex-1 space-y-1 overflow-y-auto rounded-md border border-slate-800 bg-slate-950/40 p-1">
               {sources.map((path) => (
                 <div
                   key={path}
@@ -223,7 +223,7 @@ export function ImportDialog({
                 </div>
               ))}
             </div>
-          )}
+          </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <label className="text-xs text-slate-400 flex items-center gap-2">
               Add
@@ -374,14 +374,9 @@ export function ImportDialog({
               </label>
             </div>
           )}
-          {(error || validation) && (
-            <p role="alert" className="text-xs text-rose-300">
-              {validation || error}
-            </p>
-          )}
           <div className="overflow-hidden rounded-md border border-slate-800 bg-slate-950/40">
-            <div className="flex flex-wrap items-center gap-3 border-b border-slate-800 px-3 py-2">
-              <label className="flex items-center gap-2 text-xs text-slate-300">
+            <div className="flex items-center gap-3 border-b border-slate-800 px-3 py-2">
+              <label className="flex min-w-32 shrink-0 items-center gap-2 text-xs tabular-nums text-slate-300">
                 <input
                   aria-label="Select all import items"
                   type="checkbox"
@@ -405,14 +400,14 @@ export function ImportDialog({
                   }
                 />{" "}
                 Preview {!busy && sources.length > 0 && `(${selected.length})`}
+                {busy && (
+                  <LoaderCircle
+                    aria-label="Loading preview"
+                    size={14}
+                    className="animate-spin text-sky-400"
+                  />
+                )}
               </label>
-              {busy && (
-                <LoaderCircle
-                  aria-label="Loading preview"
-                  size={14}
-                  className="animate-spin text-sky-400"
-                />
-              )}
               <input
                 aria-label="Search import preview"
                 placeholder="Search"
@@ -422,12 +417,12 @@ export function ImportDialog({
                   setScrollTop(0);
                   if (previewViewport.current) previewViewport.current.scrollTop = 0;
                 }}
-                className={inputClass + " ml-auto max-w-48 text-xs"}
+                className={inputClass + " ml-auto min-w-0 max-w-48 text-xs"}
               />
             </div>
             <div
               ref={previewViewport}
-              className="h-60 overflow-y-auto"
+              className="h-60 overflow-y-auto [scrollbar-gutter:stable]"
               onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
             >
               {busy ? (
@@ -504,7 +499,15 @@ export function ImportDialog({
             </div>
           </div>
         </div>
-        <div className="flex items-center justify-end gap-2 border-t border-slate-800 p-4">
+        <div className="flex min-h-[4.25rem] items-center gap-2 border-t border-slate-800 px-4 py-2">
+          <p
+            role={validation || error ? "alert" : undefined}
+            aria-live="assertive"
+            className="line-clamp-3 min-w-0 flex-1 text-xs text-rose-300"
+            title={validation || error || undefined}
+          >
+            {validation || error}
+          </p>
           <button className={buttonClass} onClick={onClose}>
             Cancel
           </button>
@@ -518,7 +521,7 @@ export function ImportDialog({
             }
             className={
               buttonClass +
-              " border-sky-600 bg-sky-600 text-white hover:bg-sky-500"
+              " min-w-32 tabular-nums border-sky-600 bg-sky-600 text-white hover:bg-sky-500"
             }
             onClick={() => {
               onAdd(selected);

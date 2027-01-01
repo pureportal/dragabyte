@@ -1,6 +1,7 @@
 import { Check, Folder, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useVirtualRows } from "../../hooks/useVirtualRows";
+import { cn } from "../../lib/utils";
 import { folderButtonClass, folderInputClass } from "./FolderSidebar";
 import type {
   EmptyFolderPreview,
@@ -79,7 +80,7 @@ export function FolderPreview({
           disabled={busy || !canRemove || !selected.size}
           className={
             folderButtonClass +
-            " ml-auto border-rose-500/40 text-rose-200 hover:bg-rose-950/50"
+            " ml-auto min-w-44 tabular-nums border-rose-500/40 text-rose-200 hover:bg-rose-950/50"
           }
           onClick={() => onRemove(selected.size - checkedCount)}
         >
@@ -145,36 +146,42 @@ export function FolderPreview({
           )}
         </div>
       </div>
-      {visible.length > 0 && (
-        <div className="flex shrink-0 items-center gap-3 border-b border-slate-800 px-3 py-2 text-xs text-slate-400">
-          <button
-            className="ml-6 min-w-0 flex-1 text-left"
-            onClick={() => sortBy("path")}
-          >
-            Folder{sort.key === "path" ? (sort.descending ? " ↓" : " ↑") : ""}
-          </button>
-          <button className="w-12 text-right" onClick={() => sortBy("depth")}>
-            Depth{sort.key === "depth" ? (sort.descending ? " ↓" : " ↑") : ""}
-          </button>
-          <button
-            className="hidden w-24 text-right sm:block"
-            onClick={() => sortBy("modified")}
-          >
-            Modified
-            {sort.key === "modified" ? (sort.descending ? " ↓" : " ↑") : ""}
-          </button>
-        </div>
-      )}
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-3 overflow-hidden border-b border-slate-800 px-3 py-2 text-xs text-slate-400 [scrollbar-gutter:stable]",
+          visible.length === 0 && "invisible",
+        )}
+      >
+        <button
+          className="ml-6 min-w-0 flex-1 text-left"
+          onClick={() => sortBy("path")}
+        >
+          Folder{sort.key === "path" ? (sort.descending ? " ↓" : " ↑") : ""}
+        </button>
+        <button
+          className="w-12 whitespace-nowrap text-right"
+          onClick={() => sortBy("depth")}
+        >
+          {sort.key === "depth" ? (sort.descending ? "↓ " : "↑ ") : ""}Depth
+        </button>
+        <button
+          className="hidden w-24 text-right sm:block"
+          onClick={() => sortBy("modified")}
+        >
+          {sort.key === "modified" ? (sort.descending ? "↓ " : "↑ ") : ""}
+          Modified
+        </button>
+      </div>
       <div
         ref={setContainer}
         role="region"
         aria-label="Empty folder preview"
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
       >
         {visible.length === 0 ? (
           <div className="flex h-full min-h-32 flex-col items-center justify-center gap-3 text-sm text-slate-400">
             <Search size={28} className="opacity-40" />
-            <p>
+            <p className="w-full text-center">
               {busy && !preview
                 ? "Finding empty folders…"
                 : !preview
@@ -212,7 +219,21 @@ export function FolderPreview({
                         <Folder size={13} className="shrink-0 text-amber-500" />
                         <span className="truncate">{folder.name}</span>
                         {removed && (
-                          <Check size={13} className="text-emerald-400" />
+                          <Check
+                            size={13}
+                            className="shrink-0 text-emerald-400"
+                          />
+                        )}
+                        {outcome && (
+                          <span
+                            className={cn(
+                              "min-w-0 flex-1 truncate",
+                              removed ? "text-emerald-400" : "text-rose-300",
+                            )}
+                            title={outcome.error ?? undefined}
+                          >
+                            {outcome.error ?? "Removed"}
+                          </span>
                         )}
                       </div>
                       <div
@@ -221,15 +242,14 @@ export function FolderPreview({
                       >
                         {folder.path}
                       </div>
-                      {(outcome?.error || removed || folder.children.length > 0) && (
+                      {folder.children.length > 0 && (
                         <div
-                          className={`truncate ${outcome?.error ? "text-rose-300" : removed ? "text-emerald-400" : "text-slate-400"}`}
-                          title={outcome?.error ?? undefined}
+                          className={cn(
+                            "truncate text-slate-400",
+                            outcome && "invisible",
+                          )}
                         >
-                          {outcome?.error ??
-                            (removed
-                              ? "Removed"
-                              : "Empty after subfolders are removed")}
+                          Empty after subfolders are removed
                         </div>
                       )}
                     </div>

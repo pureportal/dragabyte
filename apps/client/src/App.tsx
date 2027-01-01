@@ -247,7 +247,7 @@ const App = (): JSX.Element => {
         </div>
       </div>
 
-      <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
+      <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto py-4 pl-4 pr-2 [scrollbar-gutter:stable] [scrollbar-width:thin]">
         <Outlet />
       </main>
       <UpdateModal />

@@ -6,11 +6,12 @@ export const PLAN_QUERY_KEY = ["plan"] as const;
 
 export const usePlan = (): {
   view: PlanView | undefined;
+  loading: boolean;
   has: (entitlement: Entitlement) => boolean;
   apply: (view: PlanView) => void;
 } => {
   const client = useQueryClient();
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: PLAN_QUERY_KEY,
     queryFn: readPlan,
     refetchOnWindowFocus: true,
@@ -25,5 +26,5 @@ export const usePlan = (): {
     },
     [client],
   );
-  return { view: data, has, apply };
+  return { view: data, loading: isPending, has, apply };
 };

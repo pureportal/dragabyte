@@ -47,12 +47,6 @@ export const ExportModal = ({ isOpen, onClose, summary }: ExportModalProps) => {
           </p>
         </div>
 
-        {error && (
-          <div className="mx-4 mt-4 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-md text-sm">
-            {error}
-          </div>
-        )}
-
         <div className="grid grid-cols-2 gap-4 p-4">
           <button 
             className={cn(
@@ -105,14 +99,17 @@ export const ExportModal = ({ isOpen, onClose, summary }: ExportModalProps) => {
               </button>
             </>
           ) : (
-            <div className="col-span-2 flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/30 p-3">
+            <div className="col-span-2 flex h-24 items-center justify-between rounded-lg border border-slate-800 bg-slate-800/30 p-3">
               <span className="text-sm font-medium text-slate-300">CSV · HTML</span>
               <UpgradeButton />
             </div>
           )}
         </div>
 
-        <div className="flex justify-end p-4 border-t border-slate-800 bg-slate-900/80">
+        <div className="flex items-center justify-between gap-3 p-4 border-t border-slate-800 bg-slate-900/80">
+          <p role="alert" className="text-sm text-red-400">
+            {error}
+          </p>
           <button
             onClick={onClose}
             disabled={isExporting}

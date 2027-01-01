@@ -63,7 +63,6 @@ const Select = <T extends string | number>({
   triggerClassName?: string;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const selected = options.find((o) => o.value === value);
 
   return (
     <div className={cn("relative inline-block text-left", className)}>
@@ -75,7 +74,19 @@ const Select = <T extends string | number>({
           triggerClassName,
         )}
       >
-        <span className="truncate">{selected?.label ?? value}</span>
+        <span className="grid min-w-0">
+          {options.map((option) => (
+            <span
+              key={option.value}
+              className={cn(
+                "[grid-area:1/1] truncate text-left",
+                option.value !== value && "invisible",
+              )}
+            >
+              {option.label}
+            </span>
+          ))}
+        </span>
         <ChevronDown className="w-3 h-3 opacity-50 shrink-0" />
       </button>
       {isOpen && (
@@ -137,7 +148,7 @@ export const FilterRuleItem = ({
         <button
           onClick={() => onUpdate(rule.id, { active: !rule.active })}
           className={cn(
-            "text-xs px-2 py-0.5 rounded-sm border transition-colors",
+            "min-w-9 text-xs px-2 py-0.5 rounded-sm border transition-colors",
             rule.active
               ? "border-green-800 bg-green-950/30 text-green-400"
               : "border-slate-700 text-slate-500",
@@ -229,7 +240,7 @@ export const RuleItem = ({
         <button
           onClick={() => onUpdate(rule.id, { active: !rule.active })}
           className={cn(
-            "text-xs px-2 py-0.5 rounded-sm border transition-colors",
+            "min-w-9 text-xs px-2 py-0.5 rounded-sm border transition-colors",
             rule.active
               ? "border-green-800 bg-green-950/30 text-green-400"
               : "border-slate-700 text-slate-500",

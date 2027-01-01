@@ -122,9 +122,14 @@ export function RenameFileList({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-10 flex-wrap items-center gap-1 border-b border-slate-800 bg-slate-900/30 px-3 py-1.5">
-        {selected.size > 0 ? (
-          <>
-            <span className="mr-1 text-xs text-sky-300">
+        <div className="grid min-w-0 flex-1 basis-60 items-center">
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-1 [grid-area:1/1]",
+              selected.size === 0 && "invisible",
+            )}
+          >
+            <span className="mr-1 min-w-20 text-xs tabular-nums text-sky-300">
               {selected.size} selected
             </span>
             <button
@@ -162,10 +167,13 @@ export function RenameFileList({
             >
               <Trash2 size={12} /> Remove
             </button>
-          </>
-        ) : (
+          </div>
           <button
-            className={actionClass}
+            className={cn(
+              actionClass,
+              "justify-self-start [grid-area:1/1]",
+              selected.size > 0 && "invisible",
+            )}
             onClick={() =>
               setSelection((previous) => ({
                 ...previous,
@@ -176,7 +184,7 @@ export function RenameFileList({
           >
             Select all
           </button>
-        )}
+        </div>
         <div className="ml-auto flex items-center gap-1">
           <select
             aria-label="Sort rows"
@@ -198,15 +206,13 @@ export function RenameFileList({
             <option value="extension">Extension</option>
             <option value="size">Size</option>
           </select>
-          {sortKey && (
-            <button
-              aria-label={descending ? "Sort ascending" : "Sort descending"}
-              className={actionClass}
-              onClick={() => onSort(sortKey, !descending)}
-            >
-              {descending ? <ArrowDown size={14} /> : <ArrowUp size={14} />}
-            </button>
-          )}
+          <button
+            aria-label={descending ? "Sort ascending" : "Sort descending"}
+            className={cn(actionClass, !sortKey && "invisible")}
+            onClick={() => onSort(sortKey, !descending)}
+          >
+            {descending ? <ArrowDown size={14} /> : <ArrowUp size={14} />}
+          </button>
         </div>
       </div>
       <div
@@ -219,7 +225,10 @@ export function RenameFileList({
       >
         <div
           role="row"
-          className={cn(columns, "shrink-0 px-2 pb-2 text-xs text-slate-500")}
+          className={cn(
+            columns,
+            "shrink-0 overflow-hidden px-2 pb-2 text-xs text-slate-500 [scrollbar-gutter:stable]",
+          )}
         >
           <div role="columnheader">
             <input
@@ -274,7 +283,7 @@ export function RenameFileList({
         </div>
         <div
           ref={viewport}
-          className="min-h-0 flex-1 overflow-y-auto"
+          className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
           onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
         >
           <div style={{ height: files.length * 56, position: "relative" }}>
@@ -299,7 +308,7 @@ export function RenameFileList({
                     }
                     className={cn(
                       columns,
-                      "mb-1 h-[52px] cursor-default select-none rounded-sm border px-2 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500",
+                      "mb-1 h-[52px] cursor-default select-none grid-rows-2 rounded-sm border px-2 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500 sm:grid-rows-none",
                       active
                         ? "border-sky-500/50 bg-sky-500/10"
                         : "border-slate-800/60 bg-slate-900/40 hover:bg-slate-800/60",
@@ -403,11 +412,9 @@ export function RenameFileList({
                           />
                         )}
                       </div>
-                      {file.error && (
-                        <div className="truncate text-[10px] text-rose-300">
-                          {file.error}
-                        </div>
-                      )}
+                      <div className="truncate text-[10px] leading-none text-rose-300 sm:mt-0.5 sm:min-h-[1lh] sm:leading-normal">
+                        {file.error}
+                      </div>
                     </div>
                     <div
                       role="gridcell"

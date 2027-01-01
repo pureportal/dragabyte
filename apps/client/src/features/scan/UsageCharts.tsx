@@ -99,9 +99,14 @@ const buildConicGradient = (segments: ChartSegment[]): string => {
 interface UsageChartsProps {
   node: ScanNode | null;
   diskUsage: DiskUsage | null;
+  diskUsageError: string | null;
 }
 
-const UsageCharts = ({ node, diskUsage }: UsageChartsProps): JSX.Element => {
+const UsageCharts = ({
+  node,
+  diskUsage,
+  diskUsageError,
+}: UsageChartsProps): JSX.Element => {
   const segments = useMemo(() => buildSegments(node, 6), [node]);
   const totalBytes = useMemo(() => {
     return node ? getTotalBytes(node) : 0;
@@ -138,32 +143,38 @@ const UsageCharts = ({ node, diskUsage }: UsageChartsProps): JSX.Element => {
             </div>
           </div>
           <div className="flex-1 min-w-0 space-y-2">
-            {segments.map((segment, index) => (
+            <div className="min-h-40 space-y-2">
+              {segments.map((segment, index) => (
+                <div
+                  key={segment.label}
+                  className="flex items-center gap-2 min-w-0"
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{
+                      backgroundColor: CHART_COLORS[index % CHART_COLORS.length],
+                    }}
+                  />
+                  <div className="flex-1 min-w-0 overflow-hidden text-xs text-slate-300 truncate">
+                    {segment.label}
+                  </div>
+                  <div className="shrink-0 text-[10px] text-slate-500 whitespace-nowrap">
+                    {formatPercent(
+                      getSegmentPercent(segment.sizeBytes, totalBytes),
+                    )}
+                  </div>
+                </div>
+              ))}
+              {segments.length === 0 ? (
+                <p className="text-xs text-slate-500">Run a scan to see usage.</p>
+              ) : null}
+            </div>
+            <div className="relative pt-2">
               <div
-                key={segment.label}
-                className="flex items-center gap-2 min-w-0"
+                className={
+                  diskUsage && !diskUsageError ? undefined : "invisible"
+                }
               >
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{
-                    backgroundColor: CHART_COLORS[index % CHART_COLORS.length],
-                  }}
-                />
-                <div className="flex-1 min-w-0 overflow-hidden text-xs text-slate-300 truncate">
-                  {segment.label}
-                </div>
-                <div className="shrink-0 text-[10px] text-slate-500 whitespace-nowrap">
-                  {formatPercent(
-                    getSegmentPercent(segment.sizeBytes, totalBytes),
-                  )}
-                </div>
-              </div>
-            ))}
-            {segments.length === 0 ? (
-              <p className="text-xs text-slate-500">Run a scan to see usage.</p>
-            ) : null}
-            {diskUsage ? (
-              <div className="pt-2">
                 <p className="text-[10px] uppercase tracking-widest text-slate-500">
                   Disk Usage
                 </p>
@@ -181,7 +192,15 @@ const UsageCharts = ({ node, diskUsage }: UsageChartsProps): JSX.Element => {
                   {formatBytes(diskTotal)} total
                 </div>
               </div>
-            ) : null}
+              {diskUsageError ? (
+                <p
+                  className="absolute inset-x-0 top-2 line-clamp-4 text-[11px] text-amber-200"
+                  title={diskUsageError}
+                >
+                  {diskUsageError}
+                </p>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
@@ -198,7 +217,7 @@ const UsageCharts = ({ node, diskUsage }: UsageChartsProps): JSX.Element => {
             {segments.length} items
           </span>
         </div>
-        <div className="space-y-3 min-w-0">
+        <div className="min-h-[268px] space-y-3 min-w-0">
           {segments.map((segment, index) => {
             const percent = getSegmentPercent(segment.sizeBytes, totalBytes);
             return (

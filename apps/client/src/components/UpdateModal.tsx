@@ -2,7 +2,7 @@ import { relaunch } from "@tauri-apps/plugin-process";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { type JSX, useEffect, useState } from "react";
 import { fetchSettings } from "../features/settings/api";
-import { toErrorMessage } from "../lib/utils";
+import { cn, toErrorMessage } from "../lib/utils";
 
 const SKIPPED_VERSION_KEY = "updater.skippedVersion";
 
@@ -129,36 +129,45 @@ export const UpdateModal = (): JSX.Element | null => {
           <h3 className="text-lg font-semibold text-slate-100 mb-2">
             Update Available
           </h3>
-          {status === "available" && (
-            <p className="text-sm text-slate-400 leading-relaxed mb-1">
+          <div className="grid min-h-17">
+            <p
+              className={cn(
+                "[grid-area:1/1] text-sm text-slate-400 leading-relaxed",
+                status !== "available" && "invisible",
+              )}
+            >
               Version <strong className="text-slate-200 font-medium">{update.version}</strong> is ready to install.
               You are currently on version {update.currentVersion}.
             </p>
-          )}
-          {status === "downloading" && (
-            <div className="mt-4 flex flex-col gap-2">
-              <div className="flex justify-between text-xs text-slate-400 font-medium">
-                <span>Downloading update...</span>
-                <span>{progressPercentage}%</span>
+            {status === "downloading" && (
+              <div className="[grid-area:1/1] flex flex-col justify-center gap-2">
+                <div className="flex justify-between text-xs text-slate-400 font-medium">
+                  <span>Downloading update...</span>
+                  <span className="tabular-nums">{progressPercentage}%</span>
+                </div>
+                <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full origin-left bg-blue-500 rounded-full transition-transform duration-300 ease-out"
+                    style={{ transform: `scaleX(${progressPercentage / 100})` }}
+                  />
+                </div>
               </div>
-              <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-blue-500 rounded-full transition-all duration-300 ease-out"
-                  style={{ width: `${progressPercentage}%` }}
-                />
-              </div>
-            </div>
-          )}
-          {status === "error" && (
-            <p className="text-sm text-red-400 leading-relaxed bg-red-950/30 p-3 rounded-md border border-red-900/50">
-              Download failed: {errorMsg}
-            </p>
-          )}
+            )}
+            {status === "error" && (
+              <p
+                role="alert"
+                className="[grid-area:1/1] h-17 overflow-y-auto rounded-md border border-red-900/50 bg-red-950/30 px-3 py-1.5 text-xs leading-relaxed text-red-400"
+              >
+                Download failed: {errorMsg}
+              </p>
+            )}
+          </div>
         </div>
         
         <div className="flex justify-end gap-3 p-4 border-t border-slate-800 bg-slate-900/50">
           {status === "error" ? (
             <button
+              key="close"
               onClick={() => setStatus("idle")}
               className="px-3 py-1.5 rounded-md text-sm font-medium border border-slate-700 bg-slate-800/50 text-slate-300 hover:bg-slate-700 hover:text-slate-100 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-slate-600"
             >
@@ -180,15 +189,16 @@ export const UpdateModal = (): JSX.Element | null => {
               </button>
               <button
                 onClick={() => void handleUpdate()}
-                className="px-3 py-1.5 rounded-md text-sm font-medium shadow-lg bg-blue-600 hover:bg-blue-500 text-white transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500/50"
+                className="px-3 py-1.5 rounded-md border border-transparent text-sm font-medium shadow-lg bg-blue-600 hover:bg-blue-500 text-white transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500/50"
               >
                 Update Now
               </button>
             </>
           ) : (
             <button
+              key="updating"
               disabled
-              className="px-3 py-1.5 rounded-md text-sm font-medium shadow-lg bg-blue-600/50 text-white/50 cursor-not-allowed"
+              className="px-3 py-1.5 rounded-md border border-transparent text-sm font-medium shadow-lg bg-blue-600/50 text-white/50 cursor-not-allowed"
             >
               Updating...
             </button>

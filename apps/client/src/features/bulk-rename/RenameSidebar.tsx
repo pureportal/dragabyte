@@ -201,7 +201,7 @@ export function RenameSidebar({
       />
       <div
         inert={isApplying}
-        className="w-full min-h-0 md:w-72 lg:w-80 max-h-[45%] md:max-h-none shrink-0 flex flex-col bg-slate-950 border-t md:border-t-0 md:border-l border-slate-800/50"
+        className="w-full min-h-0 md:w-72 lg:w-80 h-[45%] md:h-auto shrink-0 flex flex-col bg-slate-950 border-t md:border-t-0 md:border-l border-slate-800/50"
       >
         <div className="h-12 shrink-0 border-b border-slate-800 flex items-center justify-between px-4 bg-slate-900/50 gap-2">
           <div className="flex bg-slate-800 p-0.5 rounded-lg flex-1">
@@ -229,12 +229,14 @@ export function RenameSidebar({
               )}
             >
               <Filter className="w-3 h-3" />
-              Filter
-              {filterRules.filter((f) => f.active).length > 0 && (
-                <span className="bg-sky-500 text-white text-[9px] px-1 rounded-full">
-                  {filterRules.filter((f) => f.active).length}
-                </span>
-              )}
+              <span className="relative">
+                Filter
+                {filterRules.filter((f) => f.active).length > 0 && (
+                  <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 bg-sky-500 text-white text-[9px] px-1 rounded-full">
+                    {filterRules.filter((f) => f.active).length}
+                  </span>
+                )}
+              </span>
             </button>
           </div>
 
@@ -324,7 +326,7 @@ export function RenameSidebar({
         </div>
 
         {activeTab === "rename" && (
-          <div className="min-h-0 flex-1 overflow-auto p-4 space-y-4">
+          <div className="min-h-0 flex-1 overflow-auto p-4 space-y-4 [scrollbar-gutter:stable]">
             <DndContext
               sensors={sensors}
               collisionDetection={closestCenter}
@@ -393,9 +395,9 @@ export function RenameSidebar({
         )}
 
         {activeTab === "filter" && (
-          <div className="min-h-0 flex-1 overflow-auto p-4 space-y-4">
+          <div className="min-h-0 flex-1 overflow-auto p-4 space-y-4 [scrollbar-gutter:stable]">
             {filterRules.length === 0 && (
-              <div className="text-center py-6 text-slate-500 text-xs px-4">
+              <div className="flex h-[110px] flex-col justify-center text-center text-slate-500 text-xs px-4">
                 <Filter className="w-8 h-8 mx-auto mb-2 opacity-20" />
                 <p>
                   Add filters to exclude specific files/folders from processing.

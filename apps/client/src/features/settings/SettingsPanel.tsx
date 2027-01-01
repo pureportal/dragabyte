@@ -1,4 +1,5 @@
 import { type JSX, useEffect, useMemo, useRef, useState } from "react";
+import { StableText } from "../../components/StableText";
 import { toErrorMessage } from "../../lib/utils";
 import {
   fetchSettings,
@@ -161,18 +162,26 @@ const SettingsPanel = (): JSX.Element => {
             className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
           />
         </label>
-        <label className="text-xs text-slate-400">
-          TCP Bind Address
-          <input
-            value={tcpBind}
-            onChange={(event): void => setTcpBind(event.target.value)}
-            placeholder="127.0.0.1:4799"
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-          />
-        </label>
-        {tcpBindError ? (
-          <p className="text-[11px] text-amber-200">{tcpBindError}</p>
-        ) : null}
+        <div>
+          <label className="block text-xs text-slate-400">
+            TCP Bind Address
+            <input
+              value={tcpBind}
+              onChange={(event): void => setTcpBind(event.target.value)}
+              placeholder="127.0.0.1:4799"
+              aria-invalid={Boolean(tcpBindError)}
+              aria-describedby="tcp-bind-error"
+              className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
+            />
+          </label>
+          <p
+            id="tcp-bind-error"
+            aria-live="polite"
+            className="min-h-[1lh] text-[11px] text-amber-200"
+          >
+            {tcpBindError}
+          </p>
+        </div>
         <div className="flex items-center gap-2 text-[11px] text-slate-400">
           <span
             className={`inline-flex items-center rounded-full px-2 py-0.5 ${
@@ -181,7 +190,11 @@ const SettingsPanel = (): JSX.Element => {
                 : "bg-slate-800/60 text-slate-400"
             }`}
           >
-            Server: {tcpStatus?.enabled ? "Running" : "Stopped"}
+            Server:&nbsp;
+            <StableText
+              value={tcpStatus?.enabled ? "Running" : "Stopped"}
+              options={["Running", "Stopped"]}
+            />
           </span>
           {tcpStatus?.enabled && tcpStatus.bind ? (
             <span className="text-slate-500">{tcpStatus.bind}</span>
@@ -233,7 +246,9 @@ const SettingsPanel = (): JSX.Element => {
         >
           {isResettingMenu ? "Resetting..." : "Reset Context Menu"}
         </button>
-        {status ? <p className="text-[11px] text-slate-400">{status}</p> : null}
+        <p role="status" className="min-h-[2lh] text-[11px] text-slate-400">
+          {status}
+        </p>
       </div>
     </div>
   );

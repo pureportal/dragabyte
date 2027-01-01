@@ -18,6 +18,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { type JSX, useEffect, useMemo, useState } from "react";
 import { FiActivity, FiPower, FiServer, FiTrash2 } from "react-icons/fi";
 import { MdDragIndicator } from "react-icons/md";
+import { StableText } from "../../components/StableText";
 import { useUIStore } from "../../store";
 import {
   connectRemote,
@@ -57,12 +58,19 @@ const getStatusBadgeClasses = (status: RemoteStatus): string => {
   return "bg-slate-800/50 text-slate-400 border-slate-700/50";
 };
 
-const getStatusLabel = (status: RemoteStatus): string => {
-  if (status === "connected") return "Online";
-  if (status === "connecting") return "Connecting...";
-  if (status === "error") return "Error";
-  return "Offline";
-};
+const STATUS_LABELS = {
+  connected: "Online",
+  connecting: "Connecting...",
+  error: "Error",
+  disconnected: "Offline",
+} satisfies Record<RemoteStatus, string>;
+
+const StatusLabel = ({ status }: { status: RemoteStatus }): JSX.Element => (
+  <StableText
+    value={STATUS_LABELS[status]}
+    options={Object.values(STATUS_LABELS)}
+  />
+);
 
 const getConnectBtnStyles = (status: RemoteStatus): string => {
   if (status === "connected") {
@@ -226,7 +234,7 @@ const SortableServerItem = ({
                   {server.host}:{server.port}
                 </span>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex min-h-[21px] items-center gap-3">
                 <div
                   className={`flex items-center gap-1.5 text-xs font-medium text-slate-400`}
                 >
@@ -241,7 +249,7 @@ const SortableServerItem = ({
                             : "bg-slate-600"
                     }`}
                   />
-                  {getStatusLabel(server.status)}
+                  <StatusLabel status={server.status} />
                 </div>
                 {server.lastMessage && (
                   <span className="text-[10px] text-red-400 bg-red-500/5 px-2 py-0.5 rounded-sm border border-red-500/10 truncate max-w-[200px]">
@@ -273,13 +281,13 @@ const SortableServerItem = ({
                   ${getConnectBtnStyles(server.status)}
                 `}
               >
-                <FiPower
-                  size={13}
-                  className={server.status === "connected" ? "" : "-mt-0.5"}
+                <FiPower size={13} className="-mt-0.5" />
+                <StableText
+                  value={
+                    server.status === "connected" ? "Disconnect" : "Connect"
+                  }
+                  options={["Disconnect", "Connect"]}
                 />
-                <span>
-                  {server.status === "connected" ? "Disconnect" : "Connect"}
-                </span>
               </button>
             </div>
           </div>
@@ -537,38 +545,42 @@ const RemotePanel = (): JSX.Element => {
     <div className="p-1 max-w-5xl mx-auto space-y-6">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/40 p-4 rounded-xl border border-slate-800/50">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <div
             className={`p-2 rounded-lg bg-slate-800/50 ${getStatusColor(activeStatus)}`}
           >
             <FiActivity size={18} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-widest text-slate-500 font-semibold">
               Current Connection
             </p>
-            <h3 className="text-lg font-bold text-slate-200">
+            <h3
+              className="truncate text-lg font-bold text-slate-200"
+              title={buildServerLabel(activeServer)}
+            >
               {buildServerLabel(activeServer)}
             </h3>
           </div>
         </div>
+        <p
+          role={error ? "alert" : undefined}
+          aria-live="assertive"
+          className="line-clamp-2 min-h-[2lh] min-w-0 flex-1 text-sm text-red-200 md:min-h-0 md:text-right"
+          title={error ?? undefined}
+        >
+          {error}
+        </p>
         <span
-          className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusBadgeClasses(
+          className={`px-3 py-1 rounded-full text-center text-xs font-medium border ${getStatusBadgeClasses(
             activeStatus,
           )}`}
         >
-          {getStatusLabel(activeStatus)}
+          <StatusLabel status={activeStatus} />
         </span>
       </div>
 
-      {error && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200 flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-          {error}
-        </div>
-      )}
-
-      <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[320px_1fr]">
         {/* ADD SERVER FORM */}
         <div className="space-y-4">
           <div className="bg-slate-900/40 p-5 rounded-xl border border-slate-800/50 flex flex-col h-full">

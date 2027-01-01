@@ -21,7 +21,7 @@ export default function SubfolderTable({ folders, selectedPath, scanning, onSele
   const { start, end } = useVirtualRows(ordered.length, ROW_HEIGHT, container);
   const maxSize = ordered[0]?.sizeBytes ?? 0;
   return (
-    <div ref={setContainer} className="flex-1 overflow-auto">
+    <div ref={setContainer} className="flex-1 overflow-auto [scrollbar-gutter:stable]">
       <table className="w-full text-sm table-fixed">
         <thead className="sticky top-0 bg-slate-950/90 text-left text-[10px] font-bold uppercase text-slate-500 tracking-wider shadow-xs z-10">
           <tr>

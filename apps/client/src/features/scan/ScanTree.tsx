@@ -50,7 +50,7 @@ const FolderProgressSpinner = (): JSX.Element => {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-3.5 w-3.5 animate-spin text-blue-300"
+      className="h-3.5 w-3.5 shrink-0 animate-spin text-blue-300"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -230,14 +230,14 @@ const ScanTree = memo(
                 >
                   {isExpanded ? "▾" : "▸"}
                 </button>
-                <Icon className={`h-4 w-4 ${iconClassName}`} />
-                {isCalculating ? <FolderProgressSpinner /> : null}
+                <Icon className={`h-4 w-4 shrink-0 ${iconClassName}`} />
                 <span
                   className="min-w-0 flex-1 truncate whitespace-nowrap"
                   title={item.path}
                 >
                   {displayName}
                 </span>
+                {isCalculating ? <FolderProgressSpinner /> : null}
               </div>
               <div className="sticky right-0 ml-auto flex-none w-32 py-1.5 pl-4 pr-2 text-right text-xs text-slate-300 tabular-nums bg-slate-950/70 backdrop-blur-xs border-l border-white/5">
                 <div className="flex flex-col items-end gap-1">

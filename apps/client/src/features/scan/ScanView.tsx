@@ -6,8 +6,10 @@ import { AlertModal } from "../../components/AlertModal";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { DetailsModal } from "../../components/DetailsModal";
 import { InputModal } from "../../components/InputModal";
+import { StableText } from "../../components/StableText";
 import { getFileIcon } from "../../lib/fileIcons";
 import {
+  cn,
   formatBytes,
   formatDuration,
   toErrorMessage,
@@ -50,6 +52,7 @@ import {
   toggleContextMenu,
 } from "./api";
 import { ExportModal } from "./ExportModal";
+import { FilterField } from "./FilterField";
 import ScanTree from "./ScanTree";
 import SubfolderTable from "./SubfolderTable";
 import { ScanUpdateQueue } from "./scanResults";
@@ -354,12 +357,12 @@ const parseAgeInput = (value: string): AgeInputResult => {
   return { value: parsed, error: null };
 };
 
-const getRemoteStatusLabel = (status: RemoteStatus): string => {
-  if (status === "connected") return "Online";
-  if (status === "connecting") return "Connecting";
-  if (status === "error") return "Error";
-  return "Offline";
-};
+const REMOTE_STATUS_LABELS = {
+  connected: "Online",
+  connecting: "Connecting",
+  error: "Error",
+  disconnected: "Offline",
+} satisfies Record<RemoteStatus, string>;
 
 const getRemoteStatusPillClasses = (status: RemoteStatus): string => {
   if (status === "connected") return "bg-emerald-500/15 text-emerald-200";
@@ -2715,21 +2718,24 @@ const ScanView = (): JSX.Element => {
               onDoubleClick={(): void => {
                 toggleRemoteTreeNode(path);
               }}
-              className="flex-1 text-left py-2"
+              className="min-w-0 flex-1 truncate text-left py-2"
             >
               {node.name}
             </button>
+            {node.error ? (
+              <span
+                className="max-w-[60%] self-center truncate text-[11px] text-red-300"
+                title={node.error}
+              >
+                {node.error}
+              </span>
+            ) : null}
+            {node.loading ? (
+              <span className="shrink-0 self-center text-[11px] text-slate-400">
+                Loading...
+              </span>
+            ) : null}
           </div>
-          {node.error ? (
-            <div className="px-5 pb-2 text-[11px] text-red-300">
-              {node.error}
-            </div>
-          ) : null}
-          {node.loading ? (
-            <div className="px-5 pb-2 text-[11px] text-slate-400">
-              Loading...
-            </div>
-          ) : null}
           {isExpanded && hasChildren ? (
             <ul>
               {node.children?.map((childPath) =>
@@ -3054,7 +3060,7 @@ const ScanView = (): JSX.Element => {
       />
       {isRemoteModalOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs">
-          <div className="flex w-full max-w-5xl max-h-[85vh] flex-col rounded-2xl border border-slate-800/70 bg-slate-900/95 p-5 shadow-xl">
+          <div className="flex w-full max-w-5xl h-[85vh] flex-col rounded-2xl border border-slate-800/70 bg-slate-900/95 p-5 shadow-xl">
             <div className="flex items-center justify-between gap-3 border-b border-slate-800/70 pb-3">
               <div>
                 <h3 className="text-lg font-semibold text-slate-100">
@@ -3069,7 +3075,7 @@ const ScanView = (): JSX.Element => {
                 Close
               </button>
             </div>
-            <div className="mt-4 flex-1 overflow-y-auto pr-1">
+            <div className="mt-4 flex-1 overflow-y-auto pr-1 [scrollbar-gutter:stable]">
               <div className="mt-4">
                 <RemotePanel />
               </div>
@@ -3125,15 +3131,15 @@ const ScanView = (): JSX.Element => {
             </div>
             <div className="mt-4 grid gap-4">
               <div className="grid gap-3 text-xs text-slate-400">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
                   <span className="text-slate-500">Path:</span>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex h-9 min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:thin]">
                     <button
                       type="button"
                       onClick={(): void =>
                         requestRemoteListing(remoteRootRequestPath)
                       }
-                      className="rounded-md border border-slate-700 bg-slate-900/60 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-800"
+                      className="shrink-0 rounded-md border border-slate-700 bg-slate-900/60 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-800"
                     >
                       {remoteRootLabel}
                     </button>
@@ -3142,7 +3148,7 @@ const ScanView = (): JSX.Element => {
                         key={crumb.path}
                         type="button"
                         onClick={(): void => requestRemoteListing(crumb.path)}
-                        className="rounded-md border border-slate-700 bg-slate-900/60 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-800"
+                        className="shrink-0 rounded-md border border-slate-700 bg-slate-900/60 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-800"
                       >
                         {crumb.label}
                       </button>
@@ -3174,36 +3180,44 @@ const ScanView = (): JSX.Element => {
                   </button>
                 </div>
               </div>
-              {remoteListError ? (
-                <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">
-                  {remoteListError}
+              <div className="relative">
+                <div
+                  ref={remoteTreeContainerRef}
+                  className="h-[min(360px,45vh)] overflow-auto rounded-lg border border-slate-800/60 bg-slate-950/40 [scrollbar-gutter:stable]"
+                >
+                  {remoteListLoading ? (
+                    <div className="px-4 py-6 text-xs text-slate-400">
+                      Loading remote folders...
+                    </div>
+                  ) : remoteTreeRoots.length === 0 ? (
+                    <div className="px-4 py-6 text-xs text-slate-500">
+                      No folders available.
+                    </div>
+                  ) : (
+                    <ul className="py-1">
+                      {remoteTreeRoots.map((rootPath) =>
+                        renderRemoteTreeNode(rootPath, 0),
+                      )}
+                    </ul>
+                  )}
                 </div>
-              ) : null}
-              <div
-                ref={remoteTreeContainerRef}
-                className="max-h-[360px] overflow-auto rounded-lg border border-slate-800/60 bg-slate-950/40"
-              >
-                {remoteListLoading ? (
-                  <div className="px-4 py-6 text-xs text-slate-400">
-                    Loading remote folders...
+                {remoteListError ? (
+                  <div
+                    role="alert"
+                    className="absolute inset-x-2 bottom-2 rounded-lg border border-red-500/40 bg-red-950 px-3 py-2 text-xs text-red-200"
+                  >
+                    {remoteListError}
                   </div>
-                ) : remoteTreeRoots.length === 0 ? (
-                  <div className="px-4 py-6 text-xs text-slate-500">
-                    No folders available.
-                  </div>
-                ) : (
-                  <ul className="py-1">
-                    {remoteTreeRoots.map((rootPath) =>
-                      renderRemoteTreeNode(rootPath, 0),
-                    )}
-                  </ul>
-                )}
+                ) : null}
               </div>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs text-slate-400">
+                <span
+                  className="min-w-0 truncate text-xs text-slate-400"
+                  title={selectedRemotePath ?? undefined}
+                >
                   Selected: {selectedRemotePath ?? "None"}
                 </span>
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-2">
                   <button
                     type="button"
                     onClick={(): void => {
@@ -3478,37 +3492,40 @@ const ScanView = (): JSX.Element => {
 
       <div className="shrink-0 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800/80 bg-slate-900/50 px-4 py-3 shadow-xs backdrop-blur-sm">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1 basis-40">
+            <div className="flex items-center gap-3">
               <h2 className="whitespace-nowrap text-xl font-semibold">Storage Scan</h2>
               {activeRemoteServer ? (
-                <div className="flex flex-wrap items-center gap-2 rounded-full border border-slate-800/70 bg-slate-950/60 px-2 py-1 text-[11px] text-slate-300">
+                <div className="flex min-w-0 items-center gap-2 rounded-full border border-slate-800/70 bg-slate-950/60 px-2 py-0.5 text-[11px] text-slate-300">
                   <span
-                    className={`h-2 w-2 rounded-full ${getRemoteStatusDotClasses(
+                    className={`h-2 w-2 shrink-0 rounded-full ${getRemoteStatusDotClasses(
                       activeRemoteServer.status,
                     )}`}
                   />
-                  <span className="font-medium">
+                  <span className="truncate font-medium">
                     Remote: {activeRemoteServer.name}
                   </span>
-                  <span className="text-slate-500">
+                  <span className="truncate text-slate-500">
                     {activeRemoteServer.host}:{activeRemoteServer.port}
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 ${getRemoteStatusPillClasses(
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-center ${getRemoteStatusPillClasses(
                       activeRemoteServer.status,
                     )}`}
                   >
-                    {getRemoteStatusLabel(activeRemoteServer.status)}
+                    <StableText
+                      value={REMOTE_STATUS_LABELS[activeRemoteServer.status]}
+                      options={Object.values(REMOTE_STATUS_LABELS)}
+                    />
                   </span>
                 </div>
               ) : null}
             </div>
-            {searchScopeLabel ? (
-              <p className="text-[11px] text-slate-500">
-                Search scope: {truncateMiddle(searchScopeLabel, 60)}
-              </p>
-            ) : null}
+            <p className="min-h-[1lh] truncate text-[11px] text-slate-500">
+              {searchScopeLabel
+                ? `Search scope: ${truncateMiddle(searchScopeLabel, 60)}`
+                : null}
+            </p>
           </div>
           <div className="hidden h-8 w-px bg-slate-800/50 sm:block" />
           <div className="flex shrink-0 items-center gap-2">
@@ -3520,7 +3537,10 @@ const ScanView = (): JSX.Element => {
                   : "bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800"
               }`}
             >
-              {isNavigationBarVisible ? "Hide History" : "Show History"}
+              <StableText
+                value={isNavigationBarVisible ? "Hide History" : "Show History"}
+                options={["Hide History", "Show History"]}
+              />
             </button>
             <button
               onClick={(): void => setIsRemoteModalOpen(true)}
@@ -3553,6 +3573,16 @@ const ScanView = (): JSX.Element => {
           </div>
         </div>
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto">
+          <button
+            type="button"
+            onClick={handleToggleContextMenu}
+            className={cn(
+              "order-last rounded-md border border-slate-700 bg-slate-800/50 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-slate-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-slate-600 lg:order-none",
+              contextMenuEnabled && "invisible",
+            )}
+          >
+            Add to Explorer
+          </button>
           <div className="relative min-w-0 basis-full sm:basis-auto">
             <input
               type="text"
@@ -3579,40 +3609,40 @@ const ScanView = (): JSX.Element => {
               </button>
             ) : null}
           </div>
-          {!contextMenuEnabled ? (
-            <button
-              type="button"
-              onClick={handleToggleContextMenu}
-              className="mr-2 rounded-md border border-slate-700 bg-slate-800/50 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-slate-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-slate-600"
-            >
-              Add to Explorer
-            </button>
-          ) : null}
           <button
             type="button"
             onClick={handleScan}
             disabled={isScanning}
             className="rounded-md bg-linear-to-r from-blue-500 to-blue-400 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:from-blue-400 hover:to-blue-300 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-400/60 disabled:cursor-not-allowed disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-300"
           >
-            {isScanning ? "Scanning..." : "Scan Folder"}
+            <StableText
+              value={isScanning ? "Scanning..." : "Scan Folder"}
+              options={["Scanning...", "Scan Folder"]}
+            />
           </button>
-          {isScanning ? (
+          <div className="grid">
             <button
               type="button"
               onClick={handleCancelScan}
-              className="rounded-md border border-red-500/60 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-400/60"
+              className={cn(
+                "[grid-area:1/1] rounded-md border border-red-500/60 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-400/60",
+                !isScanning && "invisible",
+              )}
             >
               Cancel
             </button>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => setIsExportModalOpen(true)}
-            disabled={!summary || isScanning}
-            className="rounded-md border border-slate-700 bg-slate-800/50 px-4 py-2 text-sm font-semibold text-slate-300 shadow-xs transition hover:bg-slate-800 hover:text-slate-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-slate-600 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Export
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsExportModalOpen(true)}
+              disabled={!summary}
+              className={cn(
+                "[grid-area:1/1] rounded-md border border-slate-700 bg-slate-800/50 px-4 py-2 text-sm font-semibold text-slate-300 shadow-xs transition hover:bg-slate-800 hover:text-slate-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-slate-600 disabled:opacity-50 disabled:cursor-not-allowed",
+                isScanning && "invisible",
+              )}
+            >
+              Export
+            </button>
+          </div>
         </div>
       </div>
 
@@ -3823,84 +3853,34 @@ const ScanView = (): JSX.Element => {
                     className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
                   />
                 </label>
-                <label className="text-xs text-slate-400">
-                  Min size
-                  <input
-                    type="text"
-                    value={minSizeInput}
-                    onChange={(event): void =>
-                      setMinSizeInput(event.target.value)
-                    }
-                    placeholder="10mb"
-                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                  {minSizeResult.error ? (
-                    <span className="text-[10px] text-amber-400">
-                      {minSizeResult.error}
-                    </span>
-                  ) : null}
-                </label>
-                <label className="text-xs text-slate-400">
-                  Max size
-                  <input
-                    type="text"
-                    value={maxSizeInput}
-                    onChange={(event): void =>
-                      setMaxSizeInput(event.target.value)
-                    }
-                    placeholder="2gb"
-                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                  {maxSizeResult.error ? (
-                    <span className="text-[10px] text-amber-400">
-                      {maxSizeResult.error}
-                    </span>
-                  ) : null}
-                  {sizeRangeError ? (
-                    <span className="text-[10px] text-amber-400">
-                      {sizeRangeError}
-                    </span>
-                  ) : null}
-                </label>
-                <label className="text-xs text-slate-400">
-                  Min age
-                  <input
-                    type="text"
-                    value={minAgeInput}
-                    onChange={(event): void =>
-                      setMinAgeInput(event.target.value)
-                    }
-                    placeholder="7d"
-                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                  {minAgeResult.error ? (
-                    <span className="text-[10px] text-amber-400">
-                      {minAgeResult.error}
-                    </span>
-                  ) : null}
-                </label>
-                <label className="text-xs text-slate-400">
-                  Max age
-                  <input
-                    type="text"
-                    value={maxAgeInput}
-                    onChange={(event): void =>
-                      setMaxAgeInput(event.target.value)
-                    }
-                    placeholder="1y"
-                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                  {maxAgeResult.error ? (
-                    <span className="text-[10px] text-amber-400">
-                      {maxAgeResult.error}
-                    </span>
-                  ) : null}
-                  {ageRangeError ? (
-                    <span className="text-[10px] text-amber-400">
-                      {ageRangeError}
-                    </span>
-                  ) : null}
-                </label>
+                <FilterField
+                  label="Min size"
+                  value={minSizeInput}
+                  placeholder="10mb"
+                  error={minSizeResult.error}
+                  onChange={setMinSizeInput}
+                />
+                <FilterField
+                  label="Max size"
+                  value={maxSizeInput}
+                  placeholder="2gb"
+                  error={maxSizeResult.error ?? sizeRangeError}
+                  onChange={setMaxSizeInput}
+                />
+                <FilterField
+                  label="Min age"
+                  value={minAgeInput}
+                  placeholder="7d"
+                  error={minAgeResult.error}
+                  onChange={setMinAgeInput}
+                />
+                <FilterField
+                  label="Max age"
+                  value={maxAgeInput}
+                  placeholder="1y"
+                  error={maxAgeResult.error ?? ageRangeError}
+                  onChange={setMaxAgeInput}
+                />
                 <label className="text-xs text-slate-400">
                   Include paths (contains)
                   <input
@@ -3925,47 +3905,27 @@ const ScanView = (): JSX.Element => {
                     className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
                   />
                 </label>
-                <label className="text-xs text-slate-400">
-                  Include regex
-                  <input
-                    type="text"
-                    value={includeRegexInput}
-                    onChange={(event): void =>
-                      setIncludeRegexInput(event.target.value)
-                    }
-                    placeholder="\\.(png|jpg)$"
-                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                  {includeRegexError ? (
-                    <span className="text-[10px] text-amber-400">
-                      {includeRegexError}
-                    </span>
-                  ) : null}
-                </label>
-                <label className="text-xs text-slate-400">
-                  Exclude regex
-                  <input
-                    type="text"
-                    value={excludeRegexInput}
-                    onChange={(event): void =>
-                      setExcludeRegexInput(event.target.value)
-                    }
-                    placeholder="/\\.git/"
-                    className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                  {excludeRegexError ? (
-                    <span className="text-[10px] text-amber-400">
-                      {excludeRegexError}
-                    </span>
-                  ) : null}
-                </label>
+                <FilterField
+                  label="Include regex"
+                  value={includeRegexInput}
+                  placeholder="\\.(png|jpg)$"
+                  error={includeRegexError}
+                  onChange={setIncludeRegexInput}
+                />
+                <FilterField
+                  label="Exclude regex"
+                  value={excludeRegexInput}
+                  placeholder="/\\.git/"
+                  error={excludeRegexError}
+                  onChange={setExcludeRegexInput}
+                />
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {isNavigationBarVisible && scanHistory.length > 0 ? (
+      {isNavigationBarVisible ? (
         <div className="shrink-0 rounded-xl border border-slate-800/70 bg-slate-900/50 px-3 py-2 shadow-xs">
           <div className="flex items-center justify-between pb-2">
             <span className="text-[10px] uppercase tracking-widest text-slate-500">
@@ -3975,7 +3935,7 @@ const ScanView = (): JSX.Element => {
               {scanHistory.length} items
             </span>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex min-h-[34px] gap-2 overflow-x-auto pb-1">
             {scanHistory.map((path) => (
               <button
                 key={path}
@@ -3992,10 +3952,10 @@ const ScanView = (): JSX.Element => {
 
       {error ? (
         <div
-          className={`shrink-0 rounded-xl border p-4 text-sm shadow-xs ${
+          className={`fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-4xl flex-col-reverse gap-3 rounded-xl border p-4 text-sm shadow-2xl shadow-black/60 ${
             error.startsWith("Downloading")
-              ? "border-blue-500/40 bg-blue-500/10 text-blue-100"
-              : "border-red-500/40 bg-red-500/10 text-red-100"
+              ? "border-blue-500/40 bg-[color-mix(in_oklab,var(--color-blue-500)_10%,var(--color-slate-950))] text-blue-100"
+              : "border-red-500/40 bg-[color-mix(in_oklab,var(--color-red-500)_10%,var(--color-slate-950))] text-red-100"
           }`}
           role="alert"
           aria-live="polite"
@@ -4068,14 +4028,20 @@ const ScanView = (): JSX.Element => {
                 onClick={handleCopyError}
                 className="rounded-md border border-red-400/40 bg-red-500/10 px-3 py-1 text-[11px] font-semibold text-red-100 transition hover:bg-red-500/20"
               >
-                {errorCopied ? "Copied" : "Copy"}
+                <StableText
+                  value={errorCopied ? "Copied" : "Copy"}
+                  options={["Copied", "Copy"]}
+                />
               </button>
               <button
                 type="button"
                 onClick={(): void => setIsErrorExpanded((current) => !current)}
                 className="rounded-md border border-red-400/40 bg-red-500/10 px-3 py-1 text-[11px] font-semibold text-red-100 transition hover:bg-red-500/20"
               >
-                {isErrorExpanded ? "Hide Details" : "Show Details"}
+                <StableText
+                  value={isErrorExpanded ? "Hide Details" : "Show Details"}
+                  options={["Hide Details", "Show Details"]}
+                />
               </button>
               <button
                 type="button"
@@ -4087,7 +4053,7 @@ const ScanView = (): JSX.Element => {
             </div>
           </div>
           {isErrorExpanded ? (
-            <div className="mt-3 rounded-lg border border-red-500/20 bg-slate-950/60 p-3">
+            <div className="rounded-lg border border-red-500/20 bg-slate-950/60 p-3">
               <p className="text-[10px] uppercase tracking-widest text-red-200/70">
                 Error details
               </p>
@@ -4100,7 +4066,10 @@ const ScanView = (): JSX.Element => {
       ) : null}
 
       {summary ? (
-        <div className="flex-1 min-h-0 grid gap-5 lg:grid-cols-[minmax(400px,_40%)_1fr]">
+        <div
+          key="result"
+          className="flex-1 min-h-0 grid grid-rows-2 gap-5 lg:grid-rows-none lg:grid-cols-[minmax(400px,_40%)_1fr]"
+        >
           <div className="flex flex-col rounded-xl border border-slate-800/80 bg-slate-900/55 overflow-hidden h-full shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-800/80 px-4 py-2 text-sm font-semibold shrink-0 bg-slate-900/80 backdrop-blur-sm">
               <div className="flex items-center gap-2">
@@ -4142,7 +4111,11 @@ const ScanView = (): JSX.Element => {
                     }`}
                     title="Toggle files in tree"
                   >
-                    Files: {showExplorerFiles ? "On" : "Off"}
+                    Files:{" "}
+                    <StableText
+                      value={showExplorerFiles ? "On" : "Off"}
+                      options={["On", "Off"]}
+                    />
                   </button>
                   <button
                     type="button"
@@ -4156,7 +4129,11 @@ const ScanView = (): JSX.Element => {
                     }`}
                     title="Hide empty folders"
                   >
-                    Empty: {hideEmptyExplorerFolders ? "Hidden" : "Shown"}
+                    Empty:{" "}
+                    <StableText
+                      value={hideEmptyExplorerFolders ? "Hidden" : "Shown"}
+                      options={["Hidden", "Shown"]}
+                    />
                   </button>
                 </div>
               </div>
@@ -4178,14 +4155,14 @@ const ScanView = (): JSX.Element => {
                   Click blocks to select
                 </span>
               )}
-              <span className="ml-auto text-xs text-slate-500 pl-2 tabular-nums">
+              <span className="ml-auto min-w-[8ch] shrink-0 whitespace-nowrap pl-2 text-right text-xs tabular-nums text-slate-500">
                 {formatBytes(summary.totalBytes)}
               </span>
             </div>
 
             <div
               ref={setContainerRef}
-              className="flex-1 overflow-auto py-2 min-h-0"
+              className="flex-1 overflow-auto py-2 min-h-0 [scrollbar-gutter:stable]"
             >
               {searchQuery && searchResults ? (
                 <div className="flex flex-col">
@@ -4270,11 +4247,11 @@ const ScanView = (): JSX.Element => {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 overflow-auto h-full pr-1">
+          <div className="flex flex-col gap-4 overflow-auto h-full pr-1 [scrollbar-gutter:stable]">
             <div className="shrink-0 grid gap-4 lg:grid-cols-2">
               <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-4 shadow-xs">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="min-w-0">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
                     <p className="text-[10px] uppercase font-bold tracking-wider text-blue-400/80 mb-1">
                       Selected
                     </p>
@@ -4293,19 +4270,19 @@ const ScanView = (): JSX.Element => {
                   <div className="flex flex-col gap-2 text-xs text-slate-300 items-end shrink-0">
                     <div className="flex items-center gap-2">
                       <span className="text-slate-500">Size</span>
-                      <span className="font-mono text-slate-200">
+                      <span className="min-w-[9ch] text-right font-mono text-slate-200">
                         {activeNode?.state !== "complete" ? "≥ " : ""}{formatBytes(activeNode?.sizeBytes ?? 0)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-slate-500">Files</span>
-                      <span className="font-mono text-slate-200">
+                      <span className="min-w-[9ch] text-right font-mono text-slate-200">
                         {activeNode?.fileCount ?? 0}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-slate-500">Folders</span>
-                      <span className="font-mono text-slate-200">
+                      <span className="min-w-[9ch] text-right font-mono text-slate-200">
                         {activeNode?.dirCount ?? 0}
                       </span>
                     </div>
@@ -4314,7 +4291,7 @@ const ScanView = (): JSX.Element => {
               </div>
 
               <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-4 shadow-xs">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-[10px] uppercase font-bold tracking-wider text-emerald-400/80 mb-1">
                       {!isScanning && summary.root.state !== "complete" ? "Partial results" : "Summary"}
@@ -4346,24 +4323,26 @@ const ScanView = (): JSX.Element => {
               </div>
             </div>
 
-            {summary.skippedEntries > 0 ? (
-              <p className="text-xs text-amber-200" role="status">
-                Could not read {summary.skippedEntries.toLocaleString()} items. Check access and scan again.
-              </p>
-            ) : null}
-            <UsageCharts node={activeNode} diskUsage={diskUsage} />
-            {diskUsageError ? (
-              <p className="mt-2 text-[11px] text-amber-200">
-                {diskUsageError}
-              </p>
-            ) : null}
+            <p
+              className="-my-3 min-h-[2lh] shrink-0 text-xs text-amber-200 sm:min-h-[1lh]"
+              role="status"
+            >
+              {summary.skippedEntries > 0
+                ? `Could not read ${summary.skippedEntries.toLocaleString()} items. Check access and scan again.`
+                : null}
+            </p>
+            <UsageCharts
+              node={activeNode}
+              diskUsage={diskUsage}
+              diskUsageError={diskUsageError}
+            />
 
-            <div className="shrink-0 rounded-xl border border-slate-800/80 bg-slate-900/55 shadow-xs overflow-hidden flex flex-col max-h-[260px]">
+            <div className="shrink-0 rounded-xl border border-slate-800/80 bg-slate-900/55 shadow-xs overflow-hidden flex flex-col h-[260px]">
               <div className="flex items-center justify-between border-b border-slate-800/80 px-4 py-3 text-xs font-bold uppercase tracking-wide bg-slate-900/40">
                 <span className="text-slate-400">Largest files</span>
                 <span className="text-[10px] text-slate-500">Top 100</span>
               </div>
-              <div className="flex-1 overflow-auto divide-y divide-slate-800/50">
+              <div className="flex-1 overflow-auto divide-y divide-slate-800/50 [scrollbar-gutter:stable]">
                 {largestFiles.map((file) => {
                   const fill = getUsageFillPercent(
                     file.sizeBytes,
@@ -4428,7 +4407,7 @@ const ScanView = (): JSX.Element => {
             <div className="flex-1 min-h-[220px] flex flex-col rounded-xl border border-slate-800/80 bg-slate-900/55 overflow-hidden shadow-xs">
               <div className="flex items-center justify-between border-b border-slate-800/80 px-4 py-3 text-xs font-bold uppercase tracking-wide bg-slate-900/40">
                 <span className="text-slate-400">Subfolders</span>
-                <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700/50">
+                <span className="min-w-[11ch] px-2 py-0.5 rounded-full bg-slate-800 text-center tabular-nums text-slate-300 border border-slate-700/50">
                   {activeChildren.length} items
                 </span>
               </div>
@@ -4483,7 +4462,7 @@ const ScanView = (): JSX.Element => {
               />
             </svg>
           </div>
-          <p className="text-sm text-slate-400">
+          <p className="h-31.5 text-sm text-slate-400">
             Choose a folder to scan
           </p>
         </div>
